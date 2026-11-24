@@ -1,0 +1,35 @@
+# Runs the dashboard next to dating-backend's production stack on the same
+# server. Run from this directory's parent:
+#
+#   docker compose -f .docker/docker-compose.yml up -d --build
+#
+# It joins the backend's Compose network (project "app", see dating-backend's
+# .docker/docker-compose.prod.yml) to reach the API as http://app:8080, and
+# listens on localhost only: nginx in front terminates TLS and forwards to it.
+name: swipee-admin
+
+services:
+  dashboard:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+    image: swipee-admin:latest
+    container_name: swipee_admin
+    environment:
+      BACKEND_URL: ${BACKEND_URL:-http://app:8080}
+      # nginx appends the client address to X-Forwarded-For.
+      TRUST_PROXY: "true"
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - backend
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+networks:
+  backend:
+    name: app_default
+    external: true

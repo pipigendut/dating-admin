@@ -42,16 +42,18 @@ export function backendFetch(
  * sign-in limit. Without these every request would look like it came from this
  * server.
  *
- * Only the right-most X-Forwarded-For entry is used: it is the one added by
- * the proxy in front of this server (Next.js itself when nothing is in front),
- * whereas entries further left are whatever the browser chose to send.
+ * The address is only passed on behind a trusted proxy (TRUST_PROXY), and
+ * then only the right-most X-Forwarded-For entry: the one that proxy added.
+ * Entries further left are whatever the browser chose to send.
  */
-export function clientHeaders(request: Request): Record<string, string> {
+export function clientHeaders(request: Request, trustProxy = serverEnv.trustProxy): Record<string, string> {
   const headers: Record<string, string> = {};
   const userAgent = request.headers.get("user-agent");
   if (userAgent) headers["User-Agent"] = userAgent.slice(0, 500);
-  const ip = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
-  if (ip) headers["X-Forwarded-For"] = ip;
+  if (trustProxy) {
+    const ip = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+    if (ip) headers["X-Forwarded-For"] = ip;
+  }
   return headers;
 }
 
