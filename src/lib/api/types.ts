@@ -308,3 +308,22 @@ export interface AdminSession {
   /** The session making the request. */
   current: boolean;
 }
+
+/** Who an app user blocked, and who blocked them (directly or via a group they are in). */
+export interface UserBlocks {
+  blocked: {
+    entity_id: string;
+    entity_type: "user" | "group";
+    /** Set when a user was blocked, to link to them. */
+    user_id?: string;
+    name: string;
+    created_at: string;
+  }[];
+  blocked_by: {
+    user_id: string;
+    name: string;
+    /** Set when the block was on a group this user is in. */
+    group_name?: string;
+    created_at: string;
+  }[];
+}

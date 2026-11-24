@@ -18,6 +18,7 @@ import { useUnbanUser, useUser } from "@/features/users/api";
 import { formatDate, formatDateTime, formatRelative, humanize } from "@/lib/format";
 
 import { BanUserDialog, GrantConsumableDialog, GrantSubscriptionDialog } from "./user-actions";
+import { UserBlocksCard } from "./user-blocks-card";
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -227,6 +228,8 @@ export function UserDetailView({ id }: { id: string }) {
           </Can>
         </CardContent>
       </Card>
+
+      <UserBlocksCard id={user.id} />
     </>
   );
 }

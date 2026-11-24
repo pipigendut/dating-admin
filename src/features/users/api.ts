@@ -4,12 +4,13 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { toast } from "sonner";
 
 import { api } from "@/lib/api/client";
-import type { Paginated, UserDetail, UserFilters, UserListItem } from "@/lib/api/types";
+import type { Paginated, UserBlocks, UserDetail, UserFilters, UserListItem } from "@/lib/api/types";
 
 export const userKeys = {
   all: ["users"] as const,
   list: (filters: UserFilters) => [...userKeys.all, "list", filters] as const,
   detail: (id: string) => [...userKeys.all, "detail", id] as const,
+  blocks: (id: string) => [...userKeys.all, "blocks", id] as const,
 };
 
 export function useUsers(filters: UserFilters) {
@@ -22,6 +23,11 @@ export function useUsers(filters: UserFilters) {
 
 export function useUser(id: string) {
   return useQuery({ queryKey: userKeys.detail(id), queryFn: () => api<UserDetail>(`/users/${id}`) });
+}
+
+/** Who the user blocked and who blocked them. */
+export function useUserBlocks(id: string) {
+  return useQuery({ queryKey: userKeys.blocks(id), queryFn: () => api<UserBlocks>(`/users/${id}/blocks`) });
 }
 
 /** Every user action returns the updated user: store it and refresh the lists. */
