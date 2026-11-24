@@ -1,0 +1,298 @@
+/**
+ * Types of the admin API (dating-backend /api/admin). They mirror the Go DTOs
+ * in internal/delivery/http/dto/admin; keep them in sync.
+ */
+
+export type UUID = string;
+export type ISODate = string;
+
+export interface Paginated<T> {
+  items: T[];
+  page: number;
+  page_size: number;
+  total: number;
+}
+
+export interface PageQuery {
+  page?: number;
+  page_size?: number;
+}
+
+// ---- auth and RBAC -------------------------------------------------------
+
+export type Permission =
+  | "dashboard.view"
+  | "users.view"
+  | "users.manage"
+  | "users.grant"
+  | "verifications.view"
+  | "verifications.review"
+  | "media.view"
+  | "media.delete"
+  | "configs.view"
+  | "configs.manage"
+  | "subscriptions.view"
+  | "subscriptions.manage"
+  | "ads.view"
+  | "ads.manage"
+  | "admins.view"
+  | "admins.manage"
+  | "roles.view"
+  | "roles.manage"
+  | "audit.view";
+
+export interface RoleSummary {
+  id: UUID;
+  name: string;
+  is_super: boolean;
+}
+
+export interface Admin {
+  id: UUID;
+  email: string;
+  name: string;
+  is_active: boolean;
+  last_login_at?: ISODate;
+  created_at: ISODate;
+  role?: RoleSummary;
+}
+
+export interface Me extends Admin {
+  permissions: Permission[];
+  is_super: boolean;
+}
+
+export interface Role {
+  id: UUID;
+  name: string;
+  description: string;
+  is_super: boolean;
+  permissions: Permission[];
+  admin_count?: number;
+  created_at: ISODate;
+}
+
+export interface PermissionDefinition {
+  key: Permission;
+  group: string;
+  description: string;
+}
+
+export interface Meta {
+  permissions: PermissionDefinition[];
+  consumable_types: string[];
+  duration_types: string[];
+  ad_sources: string[];
+  ad_placements: string[];
+  media_purposes: MediaPurpose[];
+}
+
+// ---- media -------------------------------------------------------------------
+
+export type MediaPurpose = "profile_photo" | "chat_attachment" | "verification_selfie" | "advertisement";
+export type MediaKind = "image" | "gif" | "video" | "audio" | "file";
+
+export interface Media {
+  id: UUID;
+  owner_id?: UUID;
+  purpose: MediaPurpose;
+  kind: MediaKind;
+  visibility: "public" | "private";
+  mime_type: string;
+  size_bytes: number;
+  width?: number;
+  height?: number;
+  duration_ms?: number;
+  url: string;
+  created_at: ISODate;
+}
+
+// ---- users -------------------------------------------------------------------
+
+export type UserStatus = "onboarding" | "active" | "banned";
+
+export interface UserListItem {
+  id: UUID;
+  full_name: string;
+  email: string;
+  status: UserStatus;
+  is_premium: boolean;
+  verified_at?: ISODate;
+  banned_at?: ISODate;
+  photo_url?: string;
+  created_at: ISODate;
+  last_active_at: ISODate;
+  age: number;
+  location_city?: string;
+}
+
+export interface Photo {
+  id: UUID;
+  is_main: boolean;
+  media: Media;
+}
+
+export interface UserDetail extends UserListItem {
+  bio: string;
+  date_of_birth: ISODate;
+  height_cm: number;
+  gender?: string;
+  location_country?: string;
+  ban_reason?: string;
+  swipe_count_today: number;
+  photos: Photo[];
+  subscription?: {
+    plan_id: UUID;
+    plan_name: string;
+    started_at: ISODate;
+    expired_at: ISODate;
+    is_active: boolean;
+  };
+  consumables: Record<string, number>;
+  interests: string[];
+  device_count: number;
+}
+
+export interface UserFilters extends PageQuery {
+  search?: string;
+  status?: UserStatus;
+  verified?: boolean;
+  premium?: boolean;
+}
+
+// ---- verifications --------------------------------------------------------------
+
+export type VerificationStatus = "pending" | "approved" | "rejected";
+export type VerificationMode = "auto" | "manual";
+
+export interface Verification {
+  id: UUID;
+  mode: VerificationMode;
+  status: VerificationStatus;
+  score?: number;
+  review_note?: string;
+  reviewed_at?: ISODate;
+  reviewer?: Admin;
+  created_at: ISODate;
+  user?: UserListItem;
+  selfie?: Media;
+  profile_photos?: Photo[];
+}
+
+export interface VerificationFilters extends PageQuery {
+  status?: VerificationStatus;
+  mode?: VerificationMode;
+  user_id?: UUID;
+}
+
+// ---- overview ------------------------------------------------------------------
+
+export interface Overview {
+  total_users: number;
+  new_users: number;
+  active_users: number;
+  verified_users: number;
+  banned_users: number;
+  active_subscriptions: number;
+  matches: number;
+  new_matches: number;
+  messages: number;
+  new_messages: number;
+  pending_verifications: number;
+  period_days: number;
+  signups: { day: ISODate; count: number }[];
+  verification_mode: VerificationMode;
+}
+
+// ---- configs -------------------------------------------------------------------
+
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
+export interface ConfigEntry {
+  key: string;
+  value: JsonValue;
+  description: string;
+  options?: string[];
+}
+
+// ---- catalog -------------------------------------------------------------------
+
+export interface PlanPrice {
+  id?: UUID;
+  duration_type: string;
+  price: number;
+  currency: string;
+  external_slug: string;
+}
+
+export interface PlanFeature {
+  id?: UUID;
+  feature_key: string;
+  display_title: string;
+  category: string;
+  icon: string;
+  is_consumable: boolean;
+  amount: number;
+  is_active: boolean;
+}
+
+export interface Plan {
+  id: UUID;
+  name: string;
+  is_active: boolean;
+  prices: PlanPrice[];
+  features: PlanFeature[];
+}
+
+export interface ConsumablePackage {
+  id: UUID;
+  name: string;
+  item_type: string;
+  amount: number;
+  price: number;
+  is_active: boolean;
+}
+
+export interface UserSubscription {
+  id: UUID;
+  user_id: UUID;
+  plan_name: string;
+  started_at: ISODate;
+  expired_at: ISODate;
+  is_active: boolean;
+}
+
+// ---- advertisements ------------------------------------------------------------
+
+export interface Ad {
+  id: UUID;
+  source: string;
+  placement: string;
+  image_url: string;
+  media?: Media;
+  link: string;
+  sponsor: string;
+  is_active: boolean;
+  sort_order: number;
+  created_at: ISODate;
+}
+
+// ---- audit ---------------------------------------------------------------------
+
+export interface AuditLog {
+  id: UUID;
+  created_at: ISODate;
+  admin?: Admin;
+  action: string;
+  target_type: string;
+  target_id: string;
+  details?: Record<string, unknown>;
+  ip: string;
+}
+
+export interface AuditFilters extends PageQuery {
+  action?: string;
+  target_type?: string;
+  target_id?: string;
+  admin_id?: UUID;
+}

@@ -1,0 +1,60 @@
+import {
+  BadgeCheck,
+  Images,
+  LayoutDashboard,
+  Megaphone,
+  ScrollText,
+  Settings2,
+  ShieldCheck,
+  CreditCard,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+import type { Permission } from "@/lib/api/types";
+
+export interface NavItem {
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  /** Shown only to admins holding this permission. */
+  permission: Permission;
+}
+
+export interface NavSection {
+  label: string;
+  items: NavItem[];
+}
+
+/** The dashboard's menu. Each entry is gated by the permission its page needs. */
+export const navigation: NavSection[] = [
+  {
+    label: "General",
+    items: [{ title: "Overview", href: "/", icon: LayoutDashboard, permission: "dashboard.view" }],
+  },
+  {
+    label: "Community",
+    items: [
+      { title: "Users", href: "/users", icon: Users, permission: "users.view" },
+      { title: "Verifications", href: "/verifications", icon: BadgeCheck, permission: "verifications.view" },
+      { title: "Media", href: "/media", icon: Images, permission: "media.view" },
+    ],
+  },
+  {
+    label: "Business",
+    items: [
+      { title: "Subscriptions", href: "/subscriptions", icon: CreditCard, permission: "subscriptions.view" },
+      { title: "Advertisements", href: "/ads", icon: Megaphone, permission: "ads.view" },
+      { title: "App configs", href: "/configs", icon: Settings2, permission: "configs.view" },
+    ],
+  },
+  {
+    label: "Administration",
+    items: [
+      { title: "Admins", href: "/admins", icon: UserCog, permission: "admins.view" },
+      { title: "Roles", href: "/roles", icon: ShieldCheck, permission: "roles.view" },
+      { title: "Audit log", href: "/audit-logs", icon: ScrollText, permission: "audit.view" },
+    ],
+  },
+];
