@@ -22,6 +22,7 @@ and `SUPERADMIN_PASSWORD`).
 | `npm run lint`                | ESLint                                     |
 | `npm run typecheck`           | Generates route types, then `tsc --noEmit` |
 | `npm run format`              | Prettier                                   |
+| `npm test`                    | Unit tests (Vitest)                        |
 
 ## How it is built
 
@@ -80,7 +81,26 @@ src/
 
 ## Configuration
 
-| Variable        | Default                 |                                                                                           |
-| --------------- | ----------------------- | ----------------------------------------------------------------------------------------- |
-| `BACKEND_URL`   | `http://localhost:8080` | Origin of dating-backend. Used by the server only.                                        |
-| `COOKIE_SECURE` | `true` in production    | Set to `false` only to run a production build over plain HTTP on a non-localhost address. |
+| Variable        | Default                 |                                                                                                                                                                                                                                        |
+| --------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BACKEND_URL`   | `http://localhost:8080` | Origin of dating-backend. Used by the server only.                                                                                                                                                                                     |
+| `COOKIE_SECURE` | `true` in production    | Set to `false` only to run a production build over plain HTTP on a non-localhost address.                                                                                                                                              |
+| `TRUST_PROXY`   | `false`                 | Set to `true` behind a reverse proxy that appends the client address to `X-Forwarded-For` (nginx: `$proxy_add_x_forwarded_for`). Admins' addresses are then passed to the backend. Leave unset if the dashboard is reachable directly. |
+
+## Deployment
+
+The Docker image is built from `.docker/Dockerfile` and is configured at
+runtime with the variables above:
+
+```bash
+docker build -f .docker/Dockerfile -t swipee-admin .
+docker run -p 3000:3000 -e BACKEND_URL=http://backend:8080 swipee-admin
+```
+
+`.docker/docker-compose.yml` runs it on the same server as dating-backend's
+production stack. It joins that stack's network, reaches the API at
+`http://app:8080`, and listens on `127.0.0.1:3000`. Put nginx in front of it
+for TLS, and set `TRUST_PROXY=true` (the compose file already does).
+
+CI (`.github/workflows/ci.yml`) runs the format check, lint, typecheck, tests
+and build, and builds the Docker image.
