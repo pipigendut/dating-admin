@@ -1,8 +1,27 @@
 import { format, formatDistanceToNow } from "date-fns";
 
-export const formatDate = (iso?: string) => (iso ? format(new Date(iso), "d MMM yyyy") : "—");
-export const formatDateTime = (iso?: string) => (iso ? format(new Date(iso), "d MMM yyyy, HH:mm") : "—");
-export const formatRelative = (iso?: string) => (iso ? formatDistanceToNow(new Date(iso), { addSuffix: true }) : "—");
+/**
+ * The backend sends Go's zero time (0001-01-01) for dates that were never set,
+ * e.g. the last activity of a user who has not used the app yet.
+ */
+function toDate(iso?: string): Date | undefined {
+  if (!iso) return undefined;
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) || date.getFullYear() < 1971 ? undefined : date;
+}
+
+export const formatDate = (iso?: string) => {
+  const date = toDate(iso);
+  return date ? format(date, "d MMM yyyy") : "—";
+};
+export const formatDateTime = (iso?: string) => {
+  const date = toDate(iso);
+  return date ? format(date, "d MMM yyyy, HH:mm") : "—";
+};
+export const formatRelative = (iso?: string) => {
+  const date = toDate(iso);
+  return date ? formatDistanceToNow(date, { addSuffix: true }) : "—";
+};
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
+import { SafeImage } from "@/components/shared/safe-image";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -120,8 +121,7 @@ export function AdForm({ ad, onDone }: { ad?: Ad; onDone: () => void }) {
           <FieldLabel>Image</FieldLabel>
           {preview && (
             <div className="relative w-fit">
-              {/* eslint-disable-next-line @next/next/no-img-element -- storage or external URL */}
-              <img src={preview} alt="" className="max-h-40 rounded-lg border object-contain" />
+              <SafeImage src={preview} alt="" className="max-h-40 min-h-24 min-w-32 rounded-lg border object-contain" />
               <Button
                 type="button"
                 size="icon"

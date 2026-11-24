@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { SafeImage } from "@/components/shared/safe-image";
 import { Can } from "@/components/shared/can";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FormDialog } from "@/components/shared/form-dialog";
@@ -84,8 +85,7 @@ function Photo({ src, label, primary }: { src?: string; label: string; primary?:
     <figure className="space-y-2">
       <div className="bg-muted relative overflow-hidden rounded-lg border">
         {src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs
-          <img src={src} alt={label} className="aspect-[3/4] w-full object-cover" />
+          <SafeImage src={src} alt={label} className="aspect-[3/4] w-full object-cover" />
         ) : (
           <div className="text-muted-foreground flex aspect-[3/4] items-center justify-center text-sm">Unavailable</div>
         )}

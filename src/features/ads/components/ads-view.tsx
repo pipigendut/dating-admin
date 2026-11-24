@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 
 import { Can } from "@/components/shared/can";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { SafeImage } from "@/components/shared/safe-image";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -90,8 +91,7 @@ export function AdsView() {
                 <TableRow key={ad.id}>
                   <TableCell>
                     {ad.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- storage or external URL
-                      <img src={ad.image_url} alt="" className="h-12 w-20 rounded border object-cover" />
+                      <SafeImage src={ad.image_url} alt="" className="h-12 w-20 rounded border object-cover" />
                     ) : (
                       <span className="text-muted-foreground text-xs">No image</span>
                     )}

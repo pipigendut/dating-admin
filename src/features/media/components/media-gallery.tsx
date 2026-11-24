@@ -3,6 +3,7 @@
 import { FileVideo, Trash2 } from "lucide-react";
 import Link from "next/link";
 
+import { SafeImage } from "@/components/shared/safe-image";
 import { Can } from "@/components/shared/can";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PageHeader } from "@/components/shared/page-header";
@@ -32,8 +33,7 @@ function MediaCard({ media }: { media: Media }) {
             <FileVideo className="size-10" />
           </div>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs
-          <img src={media.url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+          <SafeImage src={media.url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
         )}
       </a>
       <div className="space-y-2 p-3 text-xs">

@@ -11,5 +11,7 @@ export const serverEnv = {
    * Set COOKIE_SECURE=false to run a production build over plain HTTP, e.g. on
    * a LAN address; browsers treat http://localhost as secure anyway.
    */
-  secureCookies: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === "true" : process.env.NODE_ENV === "production",
+  secureCookies: process.env.COOKIE_SECURE
+    ? process.env.COOKIE_SECURE === "true"
+    : process.env.NODE_ENV === "production",
 };

@@ -3,6 +3,7 @@
 import { ArrowLeft, BadgeCheck, Ban, Gift, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 
+import { SafeImage } from "@/components/shared/safe-image";
 import { Can } from "@/components/shared/can";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PageHeader } from "@/components/shared/page-header";
@@ -211,8 +212,7 @@ export function UserDetailView({ id }: { id: string }) {
                   rel="noreferrer"
                   className="relative block overflow-hidden rounded-lg border"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- storage URLs are signed or external */}
-                  <img src={photo.media.url} alt="" className="aspect-[3/4] w-full object-cover" />
+                  <SafeImage src={photo.media.url} alt="" className="aspect-[3/4] w-full object-cover" />
                   {photo.is_main && <Badge className="absolute top-2 left-2">Main</Badge>}
                 </a>
               ))}
