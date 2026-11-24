@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import { api } from "@/lib/api/client";
-import type { Me, Meta, Permission } from "@/lib/api/types";
+import type { Me, Meta, Permission, TwoFactorSetup, TwoFactorStatus } from "@/lib/api/types";
 
 export const authKeys = {
   me: ["auth", "me"] as const,
@@ -27,19 +27,75 @@ export function useMeta() {
   return useQuery({ queryKey: authKeys.meta, queryFn: () => api<Meta>("/meta"), staleTime: Infinity });
 }
 
+/**
+ * POSTs to the dashboard's own sign-in handlers (/api/auth/*), which keep
+ * every token in httpOnly cookies. Throws the backend's message on failure.
+ */
+async function authPost<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`/api/auth/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body ?? {}),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new AuthStepError(json.message ?? "Sign-in failed", res.status);
+  return json.data as T;
+}
+
+/** A failed sign-in step; status 401 means it expired and must restart. */
+export class AuthStepError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+/** Step 1: the password. Says whether 2FA must be set up first. */
 export function useLogin() {
   return useMutation({
     meta: { silent: true }, // the form shows its own error
-    mutationFn: async (credentials: { email: string; password: string }) => {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(credentials),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.message ?? "Sign-in failed");
-      return body.data as Me;
-    },
+    mutationFn: (credentials: { email: string; password: string }) =>
+      authPost<{ setup_required: boolean }>("login", credentials),
+  });
+}
+
+/** First sign-in: get a 2FA secret and QR code. */
+export function useTwoFactorSetup() {
+  return useMutation({ meta: { silent: true }, mutationFn: () => authPost<TwoFactorSetup>("2fa/setup") });
+}
+
+/** First sign-in: confirm 2FA. Signs in and returns the recovery codes. */
+export function useActivateTwoFactor() {
+  return useMutation({
+    meta: { silent: true },
+    mutationFn: (code: string) => authPost<{ admin: Me; recovery_codes: string[] }>("2fa/activate", { code }),
+  });
+}
+
+/** Step 2: a code from the authenticator, or a recovery code. */
+export function useVerifyTwoFactor() {
+  return useMutation({
+    meta: { silent: true },
+    mutationFn: (input: { code: string } | { recovery_code: string }) => authPost<{ admin: Me }>("2fa/verify", input),
+  });
+}
+
+export const twoFactorKeys = { status: ["auth", "2fa"] as const };
+
+export function useTwoFactorStatus() {
+  return useQuery({ queryKey: twoFactorKeys.status, queryFn: () => api<TwoFactorStatus>("/auth/2fa") });
+}
+
+/** New recovery codes, proven with a current code. */
+export function useRegenerateRecoveryCodes() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { silent: true },
+    mutationFn: (code: string) =>
+      api<{ recovery_codes: string[] }>("/auth/2fa/recovery-codes", { method: "POST", body: { code } }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: twoFactorKeys.status }),
   });
 }
 

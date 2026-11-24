@@ -55,6 +55,8 @@ export interface Admin {
   last_login_at?: ISODate;
   created_at: ISODate;
   role?: RoleSummary;
+  /** 2FA is mandatory; false means it is set up on the admin's next sign-in. */
+  two_factor_enabled: boolean;
 }
 
 export interface Me extends Admin {
@@ -326,4 +328,17 @@ export interface UserBlocks {
     group_name?: string;
     created_at: string;
   }[];
+}
+
+/** A new 2FA secret to add to an authenticator app. */
+export interface TwoFactorSetup {
+  secret: string;
+  otpauth_url: string;
+  /** PNG data URL of the QR code. */
+  qr_code: string;
+}
+
+export interface TwoFactorStatus {
+  enabled_at?: ISODate | null;
+  recovery_codes_left: number;
 }

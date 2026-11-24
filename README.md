@@ -13,7 +13,8 @@ npm run dev                  # http://localhost:3000
 
 Sign in with an admin account. The first super admin is created by the
 backend's seeder (`go run ./cmd/seed` in dating-backend, from `SUPERADMIN_EMAIL`
-and `SUPERADMIN_PASSWORD`).
+and `SUPERADMIN_PASSWORD`). Two-factor authentication is mandatory: on the first
+sign-in you scan a QR code with an authenticator app and save 10 recovery codes.
 
 | Script                        | What it does                               |
 | ----------------------------- | ------------------------------------------ |
@@ -27,8 +28,10 @@ and `SUPERADMIN_PASSWORD`).
 ## How it is built
 
 **Authentication (backend for frontend).** The browser never holds a token.
-`POST /api/auth/login` (a route handler) signs in against the backend and stores
-the access and refresh tokens in httpOnly cookies. Browser code calls
+`POST /api/auth/login` (a route handler) checks the password against the backend
+and keeps the short-lived MFA token in an httpOnly cookie; `/api/auth/2fa/*`
+finish the sign-in with a code (or set 2FA up first) and store the access and
+refresh tokens in httpOnly cookies. Browser code calls
 `/api/admin/*`, a route handler that attaches the access token, forwards the
 request to the backend's `/api/admin/*`, and returns the response unchanged.
 When the access token has expired it refreshes once and retries. Refresh tokens

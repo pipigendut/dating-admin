@@ -1,9 +1,10 @@
 "use client";
 
-import { KeyRound, MonitorSmartphone, MoreHorizontal, Pencil, Plus, Search } from "lucide-react";
+import { KeyRound, MonitorSmartphone, MoreHorizontal, Pencil, Plus, Search, ShieldOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Can } from "@/components/shared/can";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -21,7 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useAdmins, useUpdateAdmin } from "@/features/admins/api";
+import { useAdmins, useResetTwoFactor, useUpdateAdmin } from "@/features/admins/api";
 import { useMe, usePermission } from "@/features/auth/api";
 import type { SessionOwner } from "@/features/sessions/api";
 import { RevokeAllButton, SessionList } from "@/features/sessions/components/sessions-card";
@@ -32,7 +33,7 @@ import { formatRelative } from "@/lib/format";
 
 import { CreateAdminForm, EditAdminForm, ResetPasswordForm } from "./admin-forms";
 
-const COLUMNS = 5;
+const COLUMNS = 6;
 
 function AdminSessions({ owner, canRevoke }: { owner: SessionOwner; canRevoke: boolean }) {
   // Your own sessions can always be managed.
@@ -53,7 +54,10 @@ function AdminRow({ admin }: { admin: Admin }) {
   const { data: me } = useMe();
   const canManage = usePermission("admins.manage");
   const update = useUpdateAdmin();
+  const resetTwoFactor = useResetTwoFactor();
   const isSelf = me?.id === admin.id;
+  // Only a super admin may reset someone's 2FA, and not their own.
+  const canResetTwoFactor = !!me?.is_super && !isSelf && admin.two_factor_enabled;
   // Only a super admin can change a super admin.
   const locked = !!admin.role?.is_super && !me?.is_super;
 
@@ -80,6 +84,13 @@ function AdminRow({ admin }: { admin: Admin }) {
       </TableCell>
       <TableCell className="text-muted-foreground">
         {admin.last_login_at ? formatRelative(admin.last_login_at) : "Never"}
+      </TableCell>
+      <TableCell>
+        {admin.two_factor_enabled ? (
+          <ToneBadge tone="green">On</ToneBadge>
+        ) : (
+          <ToneBadge tone="gray">At next sign-in</ToneBadge>
+        )}
       </TableCell>
       <TableCell>
         <Switch
@@ -131,6 +142,20 @@ function AdminRow({ admin }: { admin: Admin }) {
                 >
                   {(close) => <ResetPasswordForm admin={admin} onDone={close} />}
                 </FormDialog>
+                {canResetTwoFactor && (
+                  <ConfirmDialog
+                    trigger={
+                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                        <ShieldOff /> Reset 2FA
+                      </DropdownMenuItem>
+                    }
+                    title={`Reset ${admin.name}'s two-factor authentication?`}
+                    description="For when they lost their authenticator app and recovery codes. They are signed out everywhere and set 2FA up again on their next sign-in."
+                    confirmLabel="Reset 2FA"
+                    destructive
+                    onConfirm={() => resetTwoFactor.mutateAsync(admin.id)}
+                  />
+                )}
               </>
             )}
           </DropdownMenuContent>
@@ -188,6 +213,7 @@ export function AdminsView() {
               <TableHead>Admin</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Last sign-in</TableHead>
+              <TableHead>2FA</TableHead>
               <TableHead>Active</TableHead>
               <TableHead className="w-16" />
             </TableRow>

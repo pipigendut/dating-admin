@@ -29,6 +29,32 @@ export async function setSessionCookies(tokens: BackendTokens): Promise<void> {
   });
 }
 
+/**
+ * Between the password and the 2FA code the admin holds an MFA token. It
+ * lives in its own short-lived httpOnly cookie, only sent to the sign-in
+ * route handlers, so page scripts never see it either.
+ */
+export const MFA_COOKIE = "swipee_admin_mfa";
+
+export async function setMfaCookie(token: string, expiresAt: string): Promise<void> {
+  const jar = await cookies();
+  jar.set(MFA_COOKIE, token, {
+    httpOnly: true,
+    secure: serverEnv.secureCookies,
+    sameSite: "strict",
+    path: "/api/auth",
+    expires: new Date(expiresAt),
+  });
+}
+
+export async function readMfaCookie(): Promise<string | undefined> {
+  return (await cookies()).get(MFA_COOKIE)?.value;
+}
+
+export async function clearMfaCookie(): Promise<void> {
+  (await cookies()).delete({ name: MFA_COOKIE, path: "/api/auth" });
+}
+
 export async function clearSessionCookies(): Promise<void> {
   const jar = await cookies();
   jar.delete(ACCESS_COOKIE);

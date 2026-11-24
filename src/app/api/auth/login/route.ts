@@ -1,14 +1,18 @@
 import { z } from "zod";
 
-import { backendFetch, clientHeaders, readEnvelope, type BackendTokens } from "@/lib/server/backend";
-import { setSessionCookies } from "@/lib/server/session";
+import { backendFetch, clientHeaders, readEnvelope } from "@/lib/server/backend";
+import { setMfaCookie } from "@/lib/server/session";
 
 const credentials = z.object({
   email: z.email(),
   password: z.string().min(1),
 });
 
-/** Signs in and stores the tokens in httpOnly cookies. Returns the admin. */
+/**
+ * Sign-in, step 1: the password. Two-factor authentication is mandatory, so
+ * this never signs in by itself: it keeps the MFA token in an httpOnly cookie
+ * and tells the page whether the admin enters a code or sets 2FA up first.
+ */
 export async function POST(request: Request) {
   const parsed = credentials.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
@@ -20,13 +24,12 @@ export async function POST(request: Request) {
     headers: { ...clientHeaders(request), "Content-Type": "application/json" },
     body: JSON.stringify(parsed.data),
   });
-  const body = await readEnvelope<BackendTokens & { admin: unknown }>(res);
+  const body = await readEnvelope<{ mfa_token: string; expires_at: string; setup_required: boolean }>(res);
 
   if (!res.ok || !body.data) {
     return Response.json({ status: res.status, message: body.message ?? "Sign-in failed" }, { status: res.status });
   }
 
-  const { admin, ...tokens } = body.data;
-  await setSessionCookies(tokens);
-  return Response.json({ status: 200, message: "Success", data: admin });
+  await setMfaCookie(body.data.mfa_token, body.data.expires_at);
+  return Response.json({ status: 200, message: "Success", data: { setup_required: body.data.setup_required } });
 }

@@ -56,6 +56,18 @@ export function useResetAdminPassword() {
   });
 }
 
+/** Super admins only: turn off another admin's 2FA (lost device and codes). */
+export function useResetTwoFactor() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<null>(`/admins/${id}/2fa/reset`, { method: "POST" }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.all });
+      toast.success("2FA reset; the admin was signed out and sets it up again on their next sign-in");
+    },
+  });
+}
+
 export function useRoles() {
   return useQuery({ queryKey: adminKeys.roles, queryFn: () => api<Role[]>("/roles") });
 }
