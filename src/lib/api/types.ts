@@ -296,3 +296,15 @@ export interface AuditFilters extends PageQuery {
   target_id?: string;
   admin_id?: UUID;
 }
+
+/** One signed-in browser of an admin. */
+export interface AdminSession {
+  id: string;
+  signed_in_at: string;
+  last_active_at: string;
+  expires_at: string;
+  ip: string;
+  user_agent: string;
+  /** The session making the request. */
+  current: boolean;
+}

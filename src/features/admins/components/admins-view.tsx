@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, MoreHorizontal, Pencil, Plus, Search } from "lucide-react";
+import { KeyRound, MonitorSmartphone, MoreHorizontal, Pencil, Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Can } from "@/components/shared/can";
@@ -23,6 +23,8 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAdmins, useUpdateAdmin } from "@/features/admins/api";
 import { useMe, usePermission } from "@/features/auth/api";
+import type { SessionOwner } from "@/features/sessions/api";
+import { RevokeAllButton, SessionList } from "@/features/sessions/components/sessions-card";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useUrlState } from "@/hooks/use-url-state";
 import type { Admin } from "@/lib/api/types";
@@ -31,6 +33,21 @@ import { formatRelative } from "@/lib/format";
 import { CreateAdminForm, EditAdminForm, ResetPasswordForm } from "./admin-forms";
 
 const COLUMNS = 5;
+
+function AdminSessions({ owner, canRevoke }: { owner: SessionOwner; canRevoke: boolean }) {
+  // Your own sessions can always be managed.
+  const revocable = owner === "me" || canRevoke;
+  return (
+    <div className="space-y-4">
+      {revocable && (
+        <div className="flex justify-end">
+          <RevokeAllButton owner={owner} />
+        </div>
+      )}
+      <SessionList owner={owner} canRevoke={revocable} />
+    </div>
+  );
+}
 
 function AdminRow({ admin }: { admin: Admin }) {
   const { data: me } = useMe();
@@ -73,37 +90,51 @@ function AdminRow({ admin }: { admin: Admin }) {
         />
       </TableCell>
       <TableCell className="text-right">
-        {canManage && !locked && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Actions">
-                <MoreHorizontal />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <FormDialog
-                trigger={
-                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                    <Pencil /> Edit
-                  </DropdownMenuItem>
-                }
-                title={`Edit ${admin.name}`}
-              >
-                {(close) => <EditAdminForm admin={admin} onDone={close} />}
-              </FormDialog>
-              <FormDialog
-                trigger={
-                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                    <KeyRound /> Reset password
-                  </DropdownMenuItem>
-                }
-                title={`Reset ${admin.name}'s password`}
-              >
-                {(close) => <ResetPasswordForm admin={admin} onDone={close} />}
-              </FormDialog>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label="Actions">
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <FormDialog
+              trigger={
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                  <MonitorSmartphone /> Sessions
+                </DropdownMenuItem>
+              }
+              title={isSelf ? "Your sessions" : `${admin.name}'s sessions`}
+              description="Browsers signed in to this account."
+              className="sm:max-w-xl"
+            >
+              {() => <AdminSessions owner={isSelf ? "me" : { adminId: admin.id }} canRevoke={canManage && !locked} />}
+            </FormDialog>
+            {canManage && !locked && (
+              <>
+                <FormDialog
+                  trigger={
+                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                      <Pencil /> Edit
+                    </DropdownMenuItem>
+                  }
+                  title={`Edit ${admin.name}`}
+                >
+                  {(close) => <EditAdminForm admin={admin} onDone={close} />}
+                </FormDialog>
+                <FormDialog
+                  trigger={
+                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                      <KeyRound /> Reset password
+                    </DropdownMenuItem>
+                  }
+                  title={`Reset ${admin.name}'s password`}
+                >
+                  {(close) => <ResetPasswordForm admin={admin} onDone={close} />}
+                </FormDialog>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </TableCell>
     </TableRow>
   );

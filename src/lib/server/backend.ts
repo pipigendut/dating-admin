@@ -37,6 +37,24 @@ export function backendFetch(
   return fetch(url, { ...rest, headers: outgoing, redirect: "error", cache: "no-store" });
 }
 
+/**
+ * Who the admin is calling from, for the backend's session list and its per-IP
+ * sign-in limit. Without these every request would look like it came from this
+ * server.
+ *
+ * Only the right-most X-Forwarded-For entry is used: it is the one added by
+ * the proxy in front of this server (Next.js itself when nothing is in front),
+ * whereas entries further left are whatever the browser chose to send.
+ */
+export function clientHeaders(request: Request): Record<string, string> {
+  const headers: Record<string, string> = {};
+  const userAgent = request.headers.get("user-agent");
+  if (userAgent) headers["User-Agent"] = userAgent.slice(0, 500);
+  const ip = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  if (ip) headers["X-Forwarded-For"] = ip;
+  return headers;
+}
+
 /** Reads the backend's response envelope `{ status, message, data, errors }`. */
 export async function readEnvelope<T>(res: Response): Promise<{ data?: T; message?: string; errors?: unknown }> {
   try {

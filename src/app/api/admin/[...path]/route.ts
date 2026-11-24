@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 
-import { backendFetch } from "@/lib/server/backend";
+import { backendFetch, clientHeaders } from "@/lib/server/backend";
 import { clearSessionCookies, readSessionCookies, refreshTokens, setSessionCookies } from "@/lib/server/session";
 
 /**
@@ -33,7 +33,7 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/admin/[...p
   let upstream = accessToken ? await send(accessToken) : null;
 
   if ((!upstream || upstream.status === 401) && refreshToken) {
-    const tokens = await refreshTokens(refreshToken);
+    const tokens = await refreshTokens(refreshToken, clientHeaders(request));
     if (tokens) {
       await setSessionCookies(tokens);
       accessToken = tokens.access_token;

@@ -50,7 +50,10 @@ export async function readSessionCookies(): Promise<{ accessToken?: string; refr
 const REFRESH_SHARE_MS = 30_000;
 const inflight = new Map<string, { promise: Promise<BackendTokens | null>; expires: number }>();
 
-export function refreshTokens(refreshToken: string): Promise<BackendTokens | null> {
+export function refreshTokens(
+  refreshToken: string,
+  client: Record<string, string> = {},
+): Promise<BackendTokens | null> {
   const now = Date.now();
   for (const [key, entry] of inflight) {
     if (entry.expires < now) inflight.delete(key);
@@ -62,7 +65,7 @@ export function refreshTokens(refreshToken: string): Promise<BackendTokens | nul
   const promise = (async () => {
     const res = await backendFetch("auth/refresh", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { ...client, "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: refreshToken }),
     });
     if (!res.ok) return null;

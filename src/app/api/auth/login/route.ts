@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { backendFetch, readEnvelope, type BackendTokens } from "@/lib/server/backend";
+import { backendFetch, clientHeaders, readEnvelope, type BackendTokens } from "@/lib/server/backend";
 import { setSessionCookies } from "@/lib/server/session";
 
 const credentials = z.object({
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   const res = await backendFetch("auth/login", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { ...clientHeaders(request), "Content-Type": "application/json" },
     body: JSON.stringify(parsed.data),
   });
   const body = await readEnvelope<BackendTokens & { admin: unknown }>(res);
