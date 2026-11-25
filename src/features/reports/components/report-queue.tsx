@@ -85,6 +85,11 @@ export function ReportQueue() {
                         Group
                       </Badge>
                     )}
+                    {r.target.deleted && (
+                      <Badge variant="outline" className="text-muted-foreground ml-2">
+                        {r.target.type === "group" ? "Disbanded" : "Account deleted"}
+                      </Badge>
+                    )}
                   </TableCell>
                   <TableCell>
                     <ToneBadge tone={URGENT_REASONS.has(r.reason) ? "red" : "gray"}>

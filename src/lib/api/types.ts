@@ -214,6 +214,8 @@ export interface Report {
     /** Set when a user was reported. */
     user_id?: UUID;
     name: string;
+    /** The group was disbanded or the account deleted since; the name is from the report. */
+    deleted: boolean;
   };
   /** Open reports on the same user or group, from anyone. */
   open_on_target: number;

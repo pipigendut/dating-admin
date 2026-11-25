@@ -274,9 +274,20 @@ export function ReportReview({ id }: { id: string }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               {isGroup ? "Reported group" : "Reported user"}
+              {r.target.deleted && (
+                <Badge variant="outline" className="text-muted-foreground">
+                  {isGroup ? "Disbanded" : "Account deleted"}
+                </Badge>
+              )}
               {r.open_on_target > 1 && <Badge variant="destructive">{r.open_on_target} open reports</Badge>}
             </CardTitle>
-            {isGroup && <CardDescription>“{r.target.name}” and its members.</CardDescription>}
+            {isGroup && (
+              <CardDescription>
+                {r.target.deleted
+                  ? `“${r.target.name}” no longer exists. Its members when it was reported:`
+                  : `“${r.target.name}” and its members.`}
+              </CardDescription>
+            )}
           </CardHeader>
           <CardContent>
             {r.members.length ? (

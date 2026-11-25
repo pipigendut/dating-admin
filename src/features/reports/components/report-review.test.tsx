@@ -32,7 +32,7 @@ const report = (extra: Partial<ReportDetail> = {}): ReportDetail => ({
   details: "keeps insulting me",
   reporter: { user_id: "u-alice", name: "Alice" },
   reporter_total: 1,
-  target: { entity_id: "e-bob", type: "user", user_id: "u-bob", name: "Bob" },
+  target: { entity_id: "e-bob", type: "user", user_id: "u-bob", name: "Bob", deleted: false },
   open_on_target: 3,
   from_chat: true,
   evidence: [
@@ -97,6 +97,21 @@ describe("ReportReview", () => {
     expect(screen.getByRole("button", { name: /Dismiss/ })).toBeInTheDocument();
   });
 
+  it("marks a disbanded group and still lists its members from the report", async () => {
+    serve(
+      report({
+        target: { entity_id: "e-g", type: "group", name: "Bob & Dave", deleted: true },
+        members: [member("u-bob", "Bob"), member("u-dave", "Dave")],
+      }),
+      ["reports.view", "reports.manage", "users.manage"],
+    );
+    renderWithQuery(<ReportReview id="r1" />);
+    expect(await screen.findByText("Disbanded")).toBeInTheDocument();
+    expect(screen.getByText(/no longer exists. Its members when it was reported/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Dave/ })).toHaveAttribute("href", "/users/u-dave");
+    expect(await screen.findByRole("button", { name: /Ban/ })).toBeEnabled();
+  });
+
   it("offers no actions on a resolved report and says how it ended", async () => {
     serve(
       report({
@@ -136,7 +151,7 @@ describe("BanForm", () => {
   it("for a group, requires choosing the member", async () => {
     const onDone = vi.fn();
     const group = report({
-      target: { entity_id: "e-g", type: "group", name: "Bob & Dave" },
+      target: { entity_id: "e-g", type: "group", name: "Bob & Dave", deleted: false },
       members: [member("u-bob", "Bob"), member("u-dave", "Dave", { status: "banned" })],
     });
     renderWithQuery(<BanForm report={group} onDone={onDone} />);
