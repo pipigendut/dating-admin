@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Flag,
   Images,
   LayoutDashboard,
   Megaphone,
@@ -38,6 +39,7 @@ export const navigation: NavSection[] = [
     items: [
       { title: "Users", href: "/users", icon: Users, permission: "users.view" },
       { title: "Verifications", href: "/verifications", icon: BadgeCheck, permission: "verifications.view" },
+      { title: "Reports", href: "/reports", icon: Flag, permission: "reports.view" },
       { title: "Media", href: "/media", icon: Images, permission: "media.view" },
     ],
   },

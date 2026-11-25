@@ -27,6 +27,8 @@ export type Permission =
   | "users.grant"
   | "verifications.view"
   | "verifications.review"
+  | "reports.view"
+  | "reports.manage"
   | "media.view"
   | "media.delete"
   | "configs.view"
@@ -184,6 +186,61 @@ export interface Verification {
 export interface VerificationFilters extends PageQuery {
   status?: VerificationStatus;
   mode?: VerificationMode;
+  user_id?: UUID;
+}
+
+// ---- reports ---------------------------------------------------------------------
+
+export type ReportStatus = "open" | "dismissed" | "actioned";
+export type ReportReason = "fake_profile" | "inappropriate_content" | "harassment" | "scam" | "underage" | "other";
+
+export interface ReportPerson {
+  user_id: UUID;
+  name: string;
+}
+
+export interface Report {
+  id: UUID;
+  created_at: ISODate;
+  status: ReportStatus;
+  reason: ReportReason;
+  details: string;
+  reporter: ReportPerson;
+  /** Every report the reporter filed. */
+  reporter_total: number;
+  target: {
+    entity_id: UUID;
+    type: "user" | "group";
+    /** Set when a user was reported. */
+    user_id?: UUID;
+    name: string;
+  };
+  /** Open reports on the same user or group, from anyone. */
+  open_on_target: number;
+  from_chat: boolean;
+  resolved_at?: ISODate;
+  resolved_by?: string;
+  resolution_note?: string;
+  action_user?: ReportPerson;
+}
+
+export interface ReportMessage {
+  sender_id: UUID;
+  sender_name: string;
+  from_reporter: boolean;
+  type: "text" | "image" | "gif" | "video" | string;
+  content?: string;
+  sent_at: ISODate;
+}
+
+export interface ReportDetail extends Report {
+  evidence: ReportMessage[];
+  /** The reported user, or the members of the reported group. */
+  members: UserListItem[];
+}
+
+export interface ReportFilters extends PageQuery {
+  status?: ReportStatus;
   user_id?: UUID;
 }
 
