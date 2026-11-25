@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { ReportStatus, UserStatus, VerificationStatus } from "@/lib/api/types";
+import type { EventStatus, ReportStatus, UserStatus, VerificationStatus } from "@/lib/api/types";
 
 const tones = {
   green: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
@@ -29,4 +29,16 @@ export function VerificationStatusBadge({ status }: { status: VerificationStatus
 export function ReportStatusBadge({ status }: { status: ReportStatus }) {
   const tone = status === "open" ? "amber" : status === "actioned" ? "red" : "gray";
   return <ToneBadge tone={tone}>{status}</ToneBadge>;
+}
+
+const EVENT_TONES: Record<EventStatus, keyof typeof tones> = {
+  draft: "gray",
+  published: "amber",
+  ongoing: "green",
+  ended: "gray",
+  cancelled: "red",
+};
+
+export function EventStatusBadge({ status }: { status: EventStatus }) {
+  return <ToneBadge tone={EVENT_TONES[status]}>{status}</ToneBadge>;
 }

@@ -258,6 +258,16 @@ export function ReportReview({ id }: { id: string }) {
             <p className={cn("whitespace-pre-wrap", !r.details && "text-muted-foreground")}>
               {r.details || "No details given."}
             </p>
+            {r.event && (
+              <div>
+                <div className="text-muted-foreground mb-1 text-xs">
+                  {r.from_comment ? "A comment in the event" : "Reported inside the event"}
+                </div>
+                <Link href={`/events/${r.event.id}`} className="font-medium hover:underline">
+                  {r.event.title}
+                </Link>
+              </div>
+            )}
             <div>
               <div className="text-muted-foreground mb-1 text-xs">Reported by</div>
               <Link href={`/users/${r.reporter.user_id}`} className="font-medium hover:underline">
@@ -313,6 +323,21 @@ export function ReportReview({ id }: { id: string }) {
           </CardContent>
         </Card>
       </div>
+
+      {r.from_comment && r.evidence[0] && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Reported comment</CardTitle>
+            <CardDescription>As it was when reported.</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm">
+            <div className="text-muted-foreground text-xs">
+              {r.evidence[0].sender_name} · {formatDateTime(r.evidence[0].sent_at)}
+            </div>
+            <p className="mt-1 whitespace-pre-wrap">{r.evidence[0].content}</p>
+          </CardContent>
+        </Card>
+      )}
 
       {r.from_chat && (
         <Card>

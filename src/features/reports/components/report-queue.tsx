@@ -96,6 +96,8 @@ export function ReportQueue() {
                       {REASON_LABELS[r.reason]}
                     </ToneBadge>
                     {r.from_chat && <span className="text-muted-foreground ml-2 text-xs">from chat</span>}
+                    {r.from_comment && <span className="text-muted-foreground ml-2 text-xs">a comment</span>}
+                    {r.event && <span className="text-muted-foreground ml-2 text-xs">in {r.event.title}</span>}
                   </TableCell>
                   <TableCell className="text-muted-foreground">{r.reporter.name}</TableCell>
                   <TableCell title={formatDateTime(r.created_at)}>{formatRelative(r.created_at)}</TableCell>

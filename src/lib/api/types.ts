@@ -35,6 +35,8 @@ export type Permission =
   | "configs.manage"
   | "subscriptions.view"
   | "subscriptions.manage"
+  | "events.view"
+  | "events.manage"
   | "ads.view"
   | "ads.manage"
   | "admins.view"
@@ -220,6 +222,10 @@ export interface Report {
   /** Open reports on the same user or group, from anyone. */
   open_on_target: number;
   from_chat: boolean;
+  /** Set when reported from inside an event. */
+  event?: { id: UUID; title: string };
+  /** The report is about a comment in the event; the comment is the evidence. */
+  from_comment: boolean;
   resolved_at?: ISODate;
   resolved_by?: string;
   resolution_note?: string;
@@ -244,6 +250,96 @@ export interface ReportDetail extends Report {
 export interface ReportFilters extends PageQuery {
   status?: ReportStatus;
   user_id?: UUID;
+}
+
+// ---- events ----------------------------------------------------------------------
+
+export type EventStatus = "draft" | "published" | "ongoing" | "ended" | "cancelled";
+
+export interface EventOrganizer {
+  user_id: UUID;
+  name: string;
+  email: string;
+  added_at: ISODate;
+}
+
+/** An event (named so it does not clash with the DOM's Event). */
+export interface SwipeeEvent {
+  id: UUID;
+  title: string;
+  description: string;
+  location: string;
+  cover?: Media;
+  starts_at: ISODate;
+  ends_at: ISODate;
+  status: EventStatus;
+  quota: number;
+  max_quota: number;
+  primary_color: string;
+  secondary_color: string;
+  participant_kind: string;
+  /** In detail responses. */
+  participant_count?: number;
+  organizers?: EventOrganizer[];
+  created_at: ISODate;
+  published_at?: ISODate;
+  started_at?: ISODate;
+  ended_at?: ISODate;
+  cancelled_at?: ISODate;
+}
+
+export interface EventFilters extends PageQuery {
+  status?: EventStatus;
+  search?: string;
+}
+
+export interface EventParticipant {
+  entity_id: UUID;
+  type: string;
+  user_id?: UUID;
+  name: string;
+  age: number;
+  photo_url?: string;
+  is_verified: boolean;
+  joined_at: ISODate;
+}
+
+export interface EventPerson {
+  user_id: UUID;
+  name: string;
+}
+
+export interface EventInvite {
+  id: UUID;
+  kind: "direct" | "link";
+  status: "pending" | "accepted" | "declined" | "revoked";
+  expired: boolean;
+  created_at: ISODate;
+  expires_at: ISODate;
+  invitee?: EventPerson;
+  used_by?: EventPerson;
+}
+
+export interface EventResult {
+  rank: number;
+  likes: number;
+  entity_id: UUID;
+  user_id?: UUID;
+  name: string;
+  photo_url?: string;
+  reached_at: ISODate;
+}
+
+export interface EventComment {
+  id: UUID;
+  parent_id?: UUID;
+  body: string;
+  created_at: ISODate;
+  author: EventPerson;
+  target_entity_id: UUID;
+  target_name: string;
+  deleted_at?: ISODate;
+  deleted_by?: string;
 }
 
 // ---- overview ------------------------------------------------------------------

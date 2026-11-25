@@ -35,6 +35,7 @@ const report = (extra: Partial<ReportDetail> = {}): ReportDetail => ({
   target: { entity_id: "e-bob", type: "user", user_id: "u-bob", name: "Bob", deleted: false },
   open_on_target: 3,
   from_chat: true,
+  from_comment: false,
   evidence: [
     {
       sender_id: "u-bob",
