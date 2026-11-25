@@ -105,5 +105,25 @@ production stack. It joins that stack's network, reaches the API at
 `http://app:8080`, and listens on `127.0.0.1:3000`. Put nginx in front of it
 for TLS, and set `TRUST_PROXY=true` (the compose file already does).
 
+### Serving it on a subdomain
+
+`.nginx/admin.swipee.conf` is the nginx server block for
+`admin.swipee.pipigendut.space`, in the same host-nginx setup as the API. On
+the server, from this directory:
+
+1. Point a DNS A record for `admin.swipee.pipigendut.space` at the server.
+2. Start the dashboard: `docker compose -f .docker/docker-compose.yml up -d --build`.
+3. Install the server block and get a certificate:
+
+   ```bash
+   sudo cp .nginx/admin.swipee.conf /etc/nginx/sites-available/admin.swipee
+   sudo ln -s /etc/nginx/sites-available/admin.swipee /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx -d admin.swipee.pipigendut.space
+   ```
+
+The block also sets the security headers the app does not (no framing,
+`nosniff`, HSTS, `noindex`) and allows the 10 MB ad uploads.
+
 CI (`.github/workflows/ci.yml`) runs the format check, lint, typecheck, tests
 and build, and builds the Docker image.
