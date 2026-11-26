@@ -7,12 +7,13 @@ import { Pagination } from "@/components/shared/pagination";
 import { ErrorState, TableEmpty, TableSkeleton } from "@/components/shared/states";
 import { ToneBadge, VerificationStatusBadge } from "@/components/shared/status-badge";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useOverview } from "@/features/overview/api";
 import { useVerifications } from "@/features/verifications/api";
 import { useUrlState } from "@/hooks/use-url-state";
-import type { VerificationStatus } from "@/lib/api/types";
+import type { SelfieFilter, VerificationStatus } from "@/lib/api/types";
 import { formatDateTime, formatRelative } from "@/lib/format";
 
 const TABS: { value: VerificationStatus; label: string }[] = [
@@ -20,13 +21,20 @@ const TABS: { value: VerificationStatus; label: string }[] = [
   { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
 ];
-const COLUMNS = 5;
+const COLUMNS = 6;
+const SELFIE_FILTERS = [
+  { value: "all", label: "All selfies" },
+  { value: "kept", label: "Selfie stored" },
+  { value: "deleted", label: "Selfie deleted" },
+] as const;
 
 export function VerificationQueue() {
   const url = useUrlState();
   const status = (url.get("status") as VerificationStatus | undefined) ?? "pending";
   const page = url.getNumber("page", 1);
-  const { data, error, isPending } = useVerifications({ status, page, page_size: 20 });
+  // A pending request always keeps its selfie, so the filter is for decided ones.
+  const selfie = status === "pending" ? undefined : (url.get("selfie") as SelfieFilter | undefined);
+  const { data, error, isPending } = useVerifications({ status, selfie, page, page_size: 20 });
   // The mode banner reuses the overview query (cached and shared).
   const { data: overview } = useOverview(30);
 
@@ -49,15 +57,31 @@ export function VerificationQueue() {
         </div>
       )}
 
-      <Tabs value={status} onValueChange={(v) => url.set({ status: v })}>
-        <TabsList>
-          {TABS.map((t) => (
-            <TabsTrigger key={t.value} value={t.value}>
-              {t.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs value={status} onValueChange={(v) => url.set({ status: v })}>
+          <TabsList>
+            {TABS.map((t) => (
+              <TabsTrigger key={t.value} value={t.value}>
+                {t.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        {status !== "pending" && (
+          <Select value={selfie ?? "all"} onValueChange={(v) => url.set({ selfie: v === "all" ? undefined : v })}>
+            <SelectTrigger className="w-44" aria-label="Selfie">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SELFIE_FILTERS.map((f) => (
+                <SelectItem key={f.value} value={f.value}>
+                  {f.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      </div>
 
       {error && <ErrorState error={error} />}
 
@@ -69,6 +93,7 @@ export function VerificationQueue() {
               <TableHead>Submitted</TableHead>
               <TableHead>Decided by</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>Selfie</TableHead>
               <TableHead className="text-right">Note</TableHead>
             </TableRow>
           </TableHeader>
@@ -106,6 +131,13 @@ export function VerificationQueue() {
                   </TableCell>
                   <TableCell>
                     <VerificationStatusBadge status={v.status} />
+                  </TableCell>
+                  <TableCell>
+                    {v.selfie_deleted_at ? (
+                      <ToneBadge tone="gray">Deleted</ToneBadge>
+                    ) : (
+                      <span className="text-muted-foreground">Stored</span>
+                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground max-w-64 truncate text-right">
                     {v.review_note || "—"}

@@ -182,13 +182,19 @@ export interface Verification {
   created_at: ISODate;
   user?: UserListItem;
   selfie?: Media;
+  /** Set once an admin deleted the selfie; `selfie` is then absent. */
+  selfie_deleted_at?: ISODate;
+  selfie_deleted_by?: Admin;
   profile_photos?: Photo[];
 }
+
+export type SelfieFilter = "kept" | "deleted";
 
 export interface VerificationFilters extends PageQuery {
   status?: VerificationStatus;
   mode?: VerificationMode;
   user_id?: UUID;
+  selfie?: SelfieFilter;
 }
 
 // ---- reports ---------------------------------------------------------------------

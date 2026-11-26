@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Check, X } from "lucide-react";
+import { ArrowLeft, Check, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -20,7 +20,12 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { useApproveVerification, useRejectVerification, useVerification } from "@/features/verifications/api";
+import {
+  useApproveVerification,
+  useDeleteVerificationSelfie,
+  useRejectVerification,
+  useVerification,
+} from "@/features/verifications/api";
 import { formatDateTime } from "@/lib/format";
 
 /** Reasons reviewers give most often; one click fills the note. */
@@ -80,14 +85,26 @@ function RejectForm({ id, onDone }: { id: string; onDone: () => void }) {
   );
 }
 
-function Photo({ src, label, primary }: { src?: string; label: string; primary?: boolean }) {
+function Photo({
+  src,
+  label,
+  primary,
+  missing = "Unavailable",
+}: {
+  src?: string;
+  label: string;
+  primary?: boolean;
+  missing?: string;
+}) {
   return (
     <figure className="space-y-2">
       <div className="bg-muted relative overflow-hidden rounded-lg border">
         {src ? (
           <SafeImage src={src} alt={label} className="aspect-[3/4] w-full object-cover" />
         ) : (
-          <div className="text-muted-foreground flex aspect-[3/4] items-center justify-center text-sm">Unavailable</div>
+          <div className="text-muted-foreground flex aspect-[3/4] items-center justify-center p-4 text-center text-sm">
+            {missing}
+          </div>
         )}
         {primary && <Badge className="absolute top-2 left-2">Main</Badge>}
       </div>
@@ -99,6 +116,7 @@ function Photo({ src, label, primary }: { src?: string; label: string; primary?:
 export function VerificationReview({ id }: { id: string }) {
   const { data: v, error, isPending } = useVerification(id);
   const approve = useApproveVerification(id);
+  const deleteSelfie = useDeleteVerificationSelfie(id);
 
   if (error) return <ErrorState error={error} />;
   if (isPending || !v) return <Skeleton className="h-96 w-full" />;
@@ -159,10 +177,34 @@ export function VerificationReview({ id }: { id: string }) {
         <Card>
           <CardHeader>
             <CardTitle>Selfie</CardTitle>
-            <CardDescription>Taken in the app for this request.</CardDescription>
+            <CardDescription>
+              {v.selfie_deleted_at
+                ? `Deleted by ${v.selfie_deleted_by?.name ?? "an admin"} on ${formatDateTime(v.selfie_deleted_at)}.`
+                : "Taken in the app for this request."}
+            </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Photo src={v.selfie?.url} label="Live selfie" />
+          <CardContent className="space-y-3">
+            <Photo
+              src={v.selfie?.url}
+              label="Live selfie"
+              missing={v.selfie_deleted_at ? "Selfie deleted" : "Unavailable"}
+            />
+            {!isPendingReview && !v.selfie_deleted_at && (
+              <Can permission="verifications.review">
+                <ConfirmDialog
+                  trigger={
+                    <Button variant="outline" className="w-full">
+                      <Trash2 /> Delete selfie
+                    </Button>
+                  }
+                  title="Delete this selfie?"
+                  description="A selfie is biometric data. It is removed for good; the decision and its history stay."
+                  confirmLabel="Delete selfie"
+                  destructive
+                  onConfirm={() => deleteSelfie.mutateAsync(undefined)}
+                />
+              </Can>
+            )}
           </CardContent>
         </Card>
         <Card className="lg:col-span-2">

@@ -48,3 +48,7 @@ export const useRejectVerification = (id: string) =>
     (note: string) => api(`/verifications/${id}/reject`, { method: "POST", body: { note } }),
     "Verification rejected",
   );
+
+/** Deletes the selfie of a decided request (biometric data). The request stays. */
+export const useDeleteVerificationSelfie = (id: string) =>
+  useDecision(id, () => api(`/verifications/${id}/selfie`, { method: "DELETE" }), "Selfie deleted");
