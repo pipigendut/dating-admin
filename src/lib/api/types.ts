@@ -145,7 +145,6 @@ export interface UserDetail extends UserListItem {
   gender?: string;
   location_country?: string;
   ban_reason?: string;
-  swipe_count_today: number;
   photos: Photo[];
   subscription?: {
     plan_id: UUID;

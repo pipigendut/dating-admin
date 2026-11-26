@@ -156,7 +156,6 @@ export function UserDetailView({ id }: { id: string }) {
               <Detail label="Joined">{formatDateTime(user.created_at)}</Detail>
               <Detail label="Last active">{formatRelative(user.last_active_at)}</Detail>
               <Detail label="Devices">{user.device_count}</Detail>
-              <Detail label="Swipes today">{user.swipe_count_today}</Detail>
             </dl>
           </CardContent>
         </Card>
