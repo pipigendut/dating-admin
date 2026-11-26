@@ -378,6 +378,21 @@ export interface ConfigEntry {
   options?: string[];
 }
 
+/** One rate limit the app declares, with its default and what applies now. */
+export interface RateLimit {
+  scope: string;
+  /** Whom it counts: each signed-in user, or each address (routes without sign-in). */
+  per: "user" | "ip";
+  default_max: number;
+  default_window_seconds: number;
+  max: number;
+  window_seconds: number;
+  overridden: boolean;
+}
+
+/** The rate_limits config: overrides by scope. */
+export type RateLimitOverrides = Record<string, { max: number; window_seconds?: number }>;
+
 // ---- catalog -------------------------------------------------------------------
 
 export interface PlanPrice {

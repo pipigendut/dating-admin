@@ -14,7 +14,14 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { usePermission } from "@/features/auth/api";
-import { useConfigs, useReloadConfigs, useResetConfigs, useUpdateConfig } from "@/features/configs/api";
+import {
+  RATE_LIMITS_KEY,
+  useConfigs,
+  useReloadConfigs,
+  useResetConfigs,
+  useUpdateConfig,
+} from "@/features/configs/api";
+import { RateLimitsCard } from "@/features/configs/components/rate-limits";
 import type { ConfigEntry, JsonValue } from "@/lib/api/types";
 
 /** An editor that fits the value: a choice, a switch, a number or raw JSON. */
@@ -166,13 +173,18 @@ export function ConfigsView() {
               <TableSkeleton columns={3} rows={8} />
             ) : (
               // Keyed by value so a saved or reloaded value resets the row's draft.
-              data?.map((entry) => (
-                <ConfigRow key={`${entry.key}:${JSON.stringify(entry.value)}`} entry={entry} editable={editable} />
-              ))
+              // Rate limits have their own editor below.
+              data
+                ?.filter((entry) => entry.key !== RATE_LIMITS_KEY)
+                .map((entry) => (
+                  <ConfigRow key={`${entry.key}:${JSON.stringify(entry.value)}`} entry={entry} editable={editable} />
+                ))
             )}
           </TableBody>
         </Table>
       </div>
+
+      <RateLimitsCard editable={editable} />
     </>
   );
 }
