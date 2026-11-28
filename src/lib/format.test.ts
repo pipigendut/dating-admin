@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatBytes, formatDate, formatDateTime, formatRelative, humanize, toLocalInput } from "./format";
+import { formatBytes, formatDate, formatDateTime, formatMoney, formatRelative, humanize, toLocalInput } from "./format";
 
 describe("dates", () => {
   it("shows a dash for dates that were never set (Go's zero time)", () => {
@@ -34,4 +34,14 @@ describe("formatBytes", () => {
 it("humanize turns keys into labels", () => {
   expect(humanize("verification_selfie")).toBe("Verification selfie");
   expect(humanize("users.manage")).toBe("Users manage");
+});
+
+describe("formatMoney", () => {
+  it.each([
+    [20000, "IDR", "Rp\u00a020,000"],
+    [240000.4, "IDR", "Rp\u00a0240,000"],
+    [9.99, "USD", "$9.99"],
+    [10, "USD", "$10.00"],
+    [1500, "JPY", "¥1,500"],
+  ])("%d %s -> %s", (amount, currency, label) => expect(formatMoney(amount, currency)).toBe(label));
 });

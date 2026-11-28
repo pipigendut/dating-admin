@@ -17,27 +17,14 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useMeta } from "@/features/auth/api";
 import { useSavePlan } from "@/features/catalog/api";
 import type { Plan } from "@/lib/api/types";
-import { humanize } from "@/lib/format";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   is_active: z.boolean(),
   rank: z.coerce.number<number>().int("A whole number").min(0, "From 0").max(100, "At most 100"),
-  prices: z
-    .array(
-      z.object({
-        duration_type: z.string().min(1),
-        price: z.coerce.number<number>().min(0, "Cannot be negative"),
-        currency: z.string().trim().length(3, "3-letter code").toUpperCase(),
-        external_slug: z.string().trim().min(1, "Store product ID is required"),
-      }),
-    )
-    .refine((ps) => new Set(ps.map((p) => p.duration_type)).size === ps.length, "One price per duration"),
   features: z.array(
     z.object({
       feature_key: z.string().trim().min(1, "Key is required"),
@@ -55,20 +42,12 @@ type Values = z.output<typeof schema>;
 
 export function PlanForm({ plan, onDone }: { plan?: Plan; onDone: () => void }) {
   const save = useSavePlan();
-  const { data: meta } = useMeta();
   const form = useForm<Input, unknown, Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: plan?.name ?? "",
       is_active: plan?.is_active ?? true,
       rank: plan?.rank ?? 0,
-      prices:
-        plan?.prices.map(({ duration_type, price, currency, external_slug }) => ({
-          duration_type,
-          price,
-          currency,
-          external_slug,
-        })) ?? [],
       features:
         plan?.features.map(({ feature_key, display_title, category, icon, is_consumable, amount, is_active }) => ({
           feature_key,
@@ -81,7 +60,6 @@ export function PlanForm({ plan, onDone }: { plan?: Plan; onDone: () => void }) 
         })) ?? [],
     },
   });
-  const prices = useFieldArray({ control: form.control, name: "prices" });
   const features = useFieldArray({ control: form.control, name: "features" });
   const { errors, isSubmitting } = form.formState;
 
@@ -127,64 +105,6 @@ export function PlanForm({ plan, onDone }: { plan?: Plan; onDone: () => void }) 
           Rank orders the plans by tier, higher is more (Plus 1, Premium 2, Ultimate 3). A promotion never moves a
           subscriber to a lower plan.
         </FieldDescription>
-
-        <FieldSet>
-          <FieldLegend variant="label">Prices</FieldLegend>
-          {prices.fields.map((f, i) => (
-            <div key={f.id} className="grid grid-cols-[8rem_6rem_5rem_1fr_auto] items-start gap-2">
-              <Controller
-                control={form.control}
-                name={`prices.${i}.duration_type`}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger aria-label="Duration">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(meta?.duration_types ?? []).map((d) => (
-                        <SelectItem key={d} value={d}>
-                          {humanize(d)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              <Input type="number" step="0.01" aria-label="Price" {...form.register(`prices.${i}.price`)} />
-              <Input aria-label="Currency" {...form.register(`prices.${i}.currency`)} />
-              <div>
-                <Input
-                  placeholder="Store product ID"
-                  aria-label="Store product ID"
-                  aria-invalid={!!errors.prices?.[i]?.external_slug}
-                  {...form.register(`prices.${i}.external_slug`)}
-                />
-                <FieldError
-                  errors={[errors.prices?.[i]?.external_slug, errors.prices?.[i]?.currency, errors.prices?.[i]?.price]}
-                />
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => prices.remove(i)}
-                aria-label="Remove price"
-              >
-                <Trash2 />
-              </Button>
-            </div>
-          ))}
-          <FieldError errors={[errors.prices?.root]} />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="w-fit"
-            onClick={() => prices.append({ duration_type: "monthly", price: 0, currency: "USD", external_slug: "" })}
-          >
-            <Plus /> Add price
-          </Button>
-        </FieldSet>
 
         <FieldSet>
           <FieldLegend variant="label">Features</FieldLegend>

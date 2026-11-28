@@ -18,7 +18,6 @@ const plan = (id: string, name: string, rank: number): Plan => ({
   name,
   rank,
   is_active: true,
-  prices: [],
   features: [],
 });
 const plans = [plan("p3", "Ultimate", 3), plan("p1", "Plus", 1), plan("p2", "Premium", 2)];

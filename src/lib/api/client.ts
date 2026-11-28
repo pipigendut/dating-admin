@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-type Query = Record<string, string | number | boolean | undefined | null>;
+export type Query = Record<string, string | number | boolean | undefined | null>;
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -30,7 +30,8 @@ interface Envelope<T> {
   errors?: unknown;
 }
 
-function toSearch(query?: Query): string {
+/** "?a=1&b=x" from the set values of `query` ("" when none). */
+export function toSearch(query?: Query): string {
   if (!query) return "";
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
@@ -74,7 +75,23 @@ export async function api<T>(path: string, { method = "GET", body, query, signal
   return parse<T>(res);
 }
 
-/** Uploads an admin file (an announcement image or an event cover) and returns the stored media. */
+/**
+ * Downloads a file the admin API serves (e.g. a CSV export) and saves it under
+ * the name the API gives it.
+ */
+export async function downloadFile(path: string, query?: Query): Promise<void> {
+  const res = await fetch(`/api/admin${path}${toSearch(query)}`);
+  if (!res.ok) await parse<never>(res);
+  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1];
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name ?? path.split("/").at(-1)!;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Uploads an admin file (an announcement image, an event cover or a payment method icon) and returns the stored media. */
 export async function uploadFile<T>(file: File, purpose: string): Promise<T> {
   // Make sure the session is fresh first: the upload handler cannot refresh it.
   await api("/auth/me");

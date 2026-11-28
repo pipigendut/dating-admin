@@ -47,11 +47,11 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/admin/[...p
     return Response.json({ status: 401, message: "Your session has ended. Sign in again." }, { status: 401 });
   }
 
-  // Pass the backend's response through untouched.
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json" },
-  });
+  // Pass the backend's response through untouched, with the name of a file it serves.
+  const response = new Headers({ "Content-Type": upstream.headers.get("content-type") ?? "application/json" });
+  const disposition = upstream.headers.get("content-disposition");
+  if (disposition) response.set("Content-Disposition", disposition);
+  return new Response(upstream.body, { status: upstream.status, headers: response });
 }
 
 export const GET = forward;

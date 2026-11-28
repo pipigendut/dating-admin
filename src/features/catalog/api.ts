@@ -5,18 +5,19 @@ import { toast } from "sonner";
 
 import { api } from "@/lib/api/client";
 import type {
-  ConsumablePackage,
+  ConsumableItem,
   PageQuery,
   Paginated,
   Plan,
   PlanFeature,
-  PlanPrice,
+  Product,
+  ProductKind,
   UserSubscription,
 } from "@/lib/api/types";
 
 export const catalogKeys = {
   plans: ["plans"] as const,
-  packages: ["packages"] as const,
+  products: ["products"] as const,
   subscriptions: (filters: PageQuery & { active?: boolean }) => ["subscriptions", filters] as const,
 };
 
@@ -24,11 +25,48 @@ export interface PlanInput {
   name: string;
   is_active: boolean;
   rank: number;
-  prices: Omit<PlanPrice, "id">[];
   features: Omit<PlanFeature, "id">[];
 }
 
-export type PackageInput = Omit<ConsumablePackage, "id">;
+/**
+ * A product as the save request wants it: plan_id and days for a
+ * subscription, item_type and amount for a consumable. Empty store product
+ * IDs mean it is not sold in that store.
+ */
+export interface ProductInput {
+  code: string;
+  name: string;
+  kind: ProductKind;
+  plan_id: string | null;
+  days: number;
+  item_type: ConsumableItem | "";
+  amount: number;
+  price: number;
+  currency: string;
+  apple_product_id: string;
+  google_product_id: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+/** The editable part of a product, as the save request wants it. */
+export function toProductInput(p: Product): ProductInput {
+  return {
+    code: p.code,
+    name: p.name,
+    kind: p.kind,
+    plan_id: p.plan_id,
+    days: p.days ?? 0,
+    item_type: p.item_type ?? "",
+    amount: p.amount ?? 0,
+    price: p.price,
+    currency: p.currency,
+    apple_product_id: p.apple_product_id ?? "",
+    google_product_id: p.google_product_id ?? "",
+    is_active: p.is_active,
+    sort_order: p.sort_order,
+  };
+}
 
 export function usePlans() {
   return useQuery({ queryKey: catalogKeys.plans, queryFn: () => api<Plan[]>("/plans") });
@@ -46,31 +84,33 @@ export function useSavePlan() {
   });
 }
 
-export function usePackages() {
-  return useQuery({ queryKey: catalogKeys.packages, queryFn: () => api<ConsumablePackage[]>("/packages") });
+/** Every product, on sale or not. */
+export function useProducts() {
+  return useQuery({ queryKey: catalogKeys.products, queryFn: () => api<Product[]>("/products") });
 }
 
-export function useSavePackage() {
+export function useSaveProduct() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...body }: PackageInput & { id?: string }) =>
+    mutationFn: ({ id, ...body }: ProductInput & { id?: string }) =>
       id
-        ? api<ConsumablePackage>(`/packages/${id}`, { method: "PUT", body })
-        : api<ConsumablePackage>("/packages", { method: "POST", body }),
+        ? api<Product>(`/products/${id}`, { method: "PUT", body })
+        : api<Product>("/products", { method: "POST", body }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: catalogKeys.packages });
-      toast.success("Package saved");
+      void queryClient.invalidateQueries({ queryKey: catalogKeys.products });
+      toast.success("Product saved");
     },
   });
 }
 
-export function useDeletePackage() {
+/** Deletes a product nobody bought; one with orders is refused (409) and must be switched off instead. */
+export function useDeleteProduct() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api<null>(`/packages/${id}`, { method: "DELETE" }),
+    mutationFn: (id: string) => api<null>(`/products/${id}`, { method: "DELETE" }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: catalogKeys.packages });
-      toast.success("Package deleted");
+      void queryClient.invalidateQueries({ queryKey: catalogKeys.products });
+      toast.success("Product deleted");
     },
   });
 }

@@ -39,8 +39,22 @@ export function formatBytes(bytes: number): string {
 
 export const formatNumber = (n: number) => new Intl.NumberFormat().format(n);
 
-export const formatMoney = (amount: number, currency = "USD") =>
-  new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
+/**
+ * Currencies priced in whole units, though ISO 4217 gives them cents: nobody
+ * pays Rp 20.000,50.
+ */
+const wholeUnits = new Set(["IDR"]);
+
+/** "Rp 20,000", "$9.99": an amount in its currency's symbol and usual precision. */
+export function formatMoney(amount: number, currency: string): string {
+  const digits = wholeUnits.has(currency) ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {};
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    currencyDisplay: "narrowSymbol",
+    ...digits,
+  }).format(amount);
+}
 
 /** "verification_selfie" -> "Verification selfie" */
 export const humanize = (key: string) => {

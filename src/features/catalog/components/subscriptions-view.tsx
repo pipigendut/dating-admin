@@ -1,10 +1,9 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { Can } from "@/components/shared/can";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -16,11 +15,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useDeletePackage, usePackages, usePlans, useUserSubscriptions } from "@/features/catalog/api";
+import { usePlans, useUserSubscriptions } from "@/features/catalog/api";
 import { useUrlState } from "@/hooks/use-url-state";
-import { formatDate, formatMoney, humanize } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 
-import { PackageForm } from "./package-form";
 import { PlanForm } from "./plan-form";
 
 function PlansTab() {
@@ -71,16 +69,7 @@ function PlansTab() {
                   </Can>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <div className="space-y-1">
-                  {plan.prices.length === 0 && <p className="text-muted-foreground">No prices</p>}
-                  {plan.prices.map((p) => (
-                    <div key={p.duration_type} className="flex justify-between">
-                      <span>{humanize(p.duration_type)}</span>
-                      <span className="font-medium tabular-nums">{formatMoney(p.price, p.currency)}</span>
-                    </div>
-                  ))}
-                </div>
+              <CardContent className="text-sm">
                 <ul className="text-muted-foreground list-inside list-disc text-xs">
                   {plan.features
                     .filter((f) => f.is_active)
@@ -95,89 +84,6 @@ function PlansTab() {
               </CardContent>
             </Card>
           ))}
-      </div>
-    </div>
-  );
-}
-
-function PackagesTab() {
-  const { data, error, isPending } = usePackages();
-  const remove = useDeletePackage();
-  return (
-    <div className="space-y-4">
-      <Can permission="subscriptions.manage">
-        <FormDialog
-          trigger={
-            <Button className="w-fit">
-              <Plus /> New package
-            </Button>
-          }
-          title="New package"
-        >
-          {(close) => <PackageForm onDone={close} />}
-        </FormDialog>
-      </Can>
-      {error && <ErrorState error={error} />}
-      <div className="rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Package</TableHead>
-              <TableHead>Item</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-              <TableHead className="text-right">Price</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="w-24" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isPending ? (
-              <TableSkeleton columns={6} rows={4} />
-            ) : data?.length === 0 ? (
-              <TableEmpty columns={6} title="No packages" />
-            ) : (
-              data?.map((pkg) => (
-                <TableRow key={pkg.id}>
-                  <TableCell className="font-medium">{pkg.name}</TableCell>
-                  <TableCell>{humanize(pkg.item_type)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{pkg.amount}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(pkg.price)}</TableCell>
-                  <TableCell>
-                    <ToneBadge tone={pkg.is_active ? "green" : "gray"}>
-                      {pkg.is_active ? "On sale" : "Hidden"}
-                    </ToneBadge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Can permission="subscriptions.manage">
-                      <FormDialog
-                        trigger={
-                          <Button variant="ghost" size="icon" aria-label={`Edit ${pkg.name}`}>
-                            <Pencil />
-                          </Button>
-                        }
-                        title={`Edit ${pkg.name}`}
-                      >
-                        {(close) => <PackageForm pkg={pkg} onDone={close} />}
-                      </FormDialog>
-                      <ConfirmDialog
-                        trigger={
-                          <Button variant="ghost" size="icon" aria-label={`Delete ${pkg.name}`}>
-                            <Trash2 />
-                          </Button>
-                        }
-                        title={`Delete ${pkg.name}?`}
-                        description="It disappears from the store. Items users already bought are not affected."
-                        confirmLabel="Delete"
-                        destructive
-                        onConfirm={() => remove.mutateAsync(pkg.id)}
-                      />
-                    </Can>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
       </div>
     </div>
   );
@@ -244,18 +150,14 @@ export function SubscriptionsView() {
   const tab = url.get("tab") ?? "plans";
   return (
     <>
-      <PageHeader title="Subscriptions" description="What the app sells, and who is subscribed." />
+      <PageHeader title="Subscriptions" description="What each plan gives, and who is subscribed." />
       <Tabs value={tab} onValueChange={(v) => url.set({ tab: v, active: undefined })}>
         <TabsList>
           <TabsTrigger value="plans">Plans</TabsTrigger>
-          <TabsTrigger value="packages">Boost & crush packages</TabsTrigger>
           <TabsTrigger value="subscribers">Subscribers</TabsTrigger>
         </TabsList>
         <TabsContent value="plans" className="pt-4">
           <PlansTab />
-        </TabsContent>
-        <TabsContent value="packages" className="pt-4">
-          <PackagesTab />
         </TabsContent>
         <TabsContent value="subscribers" className="pt-4">
           <UserSubscriptionsTab />
