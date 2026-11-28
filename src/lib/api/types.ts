@@ -39,8 +39,8 @@ export type Permission =
   | "events.manage"
   | "promotions.view"
   | "promotions.manage"
-  | "ads.view"
-  | "ads.manage"
+  | "announcements.view"
+  | "announcements.manage"
   | "admins.view"
   | "admins.manage"
   | "roles.view"
@@ -90,14 +90,17 @@ export interface Meta {
   permissions: PermissionDefinition[];
   consumable_types: string[];
   duration_types: string[];
-  ad_sources: string[];
-  ad_placements: string[];
+  announcement_frequencies: AnnouncementFrequency[];
+  announcement_audiences: AnnouncementAudience[];
+  /** In-app destinations of an announcement's button; "{id}" stands for an ID. */
+  announcement_app_targets: string[];
   media_purposes: MediaPurpose[];
 }
 
 // ---- media -------------------------------------------------------------------
 
-export type MediaPurpose = "profile_photo" | "chat_attachment" | "verification_selfie" | "advertisement";
+export type MediaPurpose =
+  "profile_photo" | "chat_attachment" | "verification_selfie" | "announcement_image" | "event_cover";
 export type MediaKind = "image" | "gif" | "video" | "audio" | "file";
 
 export interface Media {
@@ -501,19 +504,34 @@ export interface PromotionRedemption {
   created_at: ISODate;
 }
 
-// ---- advertisements ------------------------------------------------------------
+// ---- announcements -------------------------------------------------------------
 
-export interface Ad {
+export type AnnouncementStatus = "paused" | "scheduled" | "running" | "ended";
+export type AnnouncementFrequency = "once" | "daily" | "every_open";
+export type AnnouncementAudience = "all" | "free" | "premium" | "new_users";
+
+/** A popup the app shows on start: news, what's new, events. */
+export interface Announcement {
   id: UUID;
-  source: string;
-  placement: string;
-  image_url: string;
+  title: string;
+  body: string;
+  image_url: string | null;
   media?: Media;
-  link: string;
-  sponsor: string;
+  /** Both set (a button) or both null. */
+  cta_label: string | null;
+  cta_target: string | null;
+  starts_at: ISODate | null;
+  ends_at: ISODate | null;
+  frequency: AnnouncementFrequency;
+  audience: AnnouncementAudience;
+  /** Higher shows first. */
+  priority: number;
   is_active: boolean;
-  sort_order: number;
+  status: AnnouncementStatus;
+  /** How many users have seen it. */
+  view_count: number;
   created_at: ISODate;
+  updated_at: ISODate;
 }
 
 // ---- audit ---------------------------------------------------------------------

@@ -22,7 +22,7 @@ export function usePermission(permission: Permission): boolean {
   return !!data && (data.is_super || data.permissions.includes(permission));
 }
 
-/** Fixed choices for forms (permission catalog, item types, placements, ...). */
+/** Fixed choices for forms (permission catalog, item types, announcement choices, ...). */
 export function useMeta() {
   return useQuery({ queryKey: authKeys.meta, queryFn: () => api<Meta>("/meta"), staleTime: Infinity });
 }

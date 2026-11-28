@@ -97,11 +97,17 @@ function DeviceRow({ userId, device }: { userId: string; device: UserDevice }) {
           {out ? (
             <Badge variant="outline">Signed out</Badge>
           ) : device.push ? (
-            <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-normal" title="Gets push notifications">
+            <span
+              className="text-muted-foreground inline-flex items-center gap-1 text-xs font-normal"
+              title="Gets push notifications"
+            >
               <Bell className="size-3.5" aria-hidden /> Push on
             </span>
           ) : (
-            <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-normal" title="No push notifications">
+            <span
+              className="text-muted-foreground inline-flex items-center gap-1 text-xs font-normal"
+              title="No push notifications"
+            >
               <BellOff className="size-3.5" aria-hidden /> Push off
             </span>
           )}

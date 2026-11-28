@@ -11,7 +11,7 @@ interface UploadTicket {
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /**
- * Uploads an admin file (an ad image) through the backend's media flow:
+ * Uploads an admin file (an announcement image or an event cover) through the backend's media flow:
  * request an upload URL, send the file to storage, confirm. Done on the server
  * so the storage bucket needs no CORS rules for the dashboard's origin.
  *

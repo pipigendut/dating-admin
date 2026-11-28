@@ -67,7 +67,7 @@ src/
     (dashboard)/           pages behind sign-in; each page.tsx is a thin server component
     api/auth/              sign-in and sign-out handlers (set and clear the cookies)
     api/admin/[...path]/   the BFF to the backend's admin API
-    api/uploads/           server-side upload of admin files (ad images)
+    api/uploads/           server-side upload of admin files (announcement images, event covers)
   features/<feature>/
     api.ts                 query keys, queries and mutations
     components/            the feature's views and forms
@@ -123,7 +123,7 @@ the server, from this directory:
    ```
 
 The block also sets the security headers the app does not (no framing,
-`nosniff`, HSTS, `noindex`) and allows the 10 MB ad uploads.
+`nosniff`, HSTS, `noindex`) and allows the 10 MB image uploads.
 
 CI (`.github/workflows/ci.yml`) runs the format check, lint, typecheck, tests
 and build, and builds the Docker image.

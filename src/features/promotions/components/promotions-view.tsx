@@ -12,9 +12,9 @@ import { PromotionStatusBadge, PromotionTriggerBadge } from "@/components/shared
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { usePromotions } from "@/features/promotions/api";
-import { periodLabel, usesLabel } from "@/features/promotions/format";
+import { usesLabel } from "@/features/promotions/format";
 import { useUrlState } from "@/hooks/use-url-state";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, periodLabel } from "@/lib/format";
 
 import { PromotionForm } from "./promotion-form";
 

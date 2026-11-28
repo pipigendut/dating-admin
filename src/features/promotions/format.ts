@@ -1,4 +1,4 @@
-import type { ConsumableItem, GrantedReward, Promotion, PromotionReward } from "@/lib/api/types";
+import type { ConsumableItem, GrantedReward, PromotionReward } from "@/lib/api/types";
 import { formatDate, formatNumber } from "@/lib/format";
 
 /** The items a promotion can give (the backend's consumable types). */
@@ -20,19 +20,6 @@ export function rewardLabel(r: PromotionReward): string {
 export function grantedLabel(r: GrantedReward): string {
   if (r.kind === "consumable") return itemLabel(r.item_type, r.amount);
   return `${r.plan} ${r.days}d${r.until ? ` (to ${formatDate(r.until)})` : ""}`;
-}
-
-/** "20 Nov 2026 – 31 Dec 2026", "1 Nov 2026 – no end", "Until …" or "No end". */
-export function periodLabel(
-  p: Pick<Promotion, "starts_at" | "ends_at">,
-  format: (iso?: string) => string = formatDate,
-): string {
-  const start = p.starts_at ? format(p.starts_at) : undefined;
-  const end = p.ends_at ? format(p.ends_at) : undefined;
-  if (start && end) return `${start} – ${end}`;
-  if (start) return `${start} – no end`;
-  if (end) return `Until ${end}`;
-  return "No end";
 }
 
 /** "124 / 500", or "124" without a limit. */

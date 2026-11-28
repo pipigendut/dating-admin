@@ -20,7 +20,13 @@ import type { Media, MediaKind, MediaPurpose } from "@/lib/api/types";
 import { formatBytes, formatRelative, humanize } from "@/lib/format";
 
 const ANY = "any";
-const PURPOSES: MediaPurpose[] = ["profile_photo", "chat_attachment", "verification_selfie", "advertisement"];
+const PURPOSES: MediaPurpose[] = [
+  "profile_photo",
+  "chat_attachment",
+  "verification_selfie",
+  "announcement_image",
+  "event_cover",
+];
 const KINDS: MediaKind[] = ["image", "gif", "video"];
 
 function MediaCard({ media }: { media: Media }) {

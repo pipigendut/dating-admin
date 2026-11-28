@@ -47,3 +47,16 @@ export const humanize = (key: string) => {
   const s = key.replace(/[_.]/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
+
+/** "20 Nov 2026 – 31 Dec 2026", "1 Nov 2026 – no end", "Until …" or "No end". */
+export function periodLabel(
+  p: { starts_at: string | null; ends_at: string | null },
+  show: (iso?: string) => string = formatDate,
+): string {
+  const start = p.starts_at ? show(p.starts_at) : undefined;
+  const end = p.ends_at ? show(p.ends_at) : undefined;
+  if (start && end) return `${start} – ${end}`;
+  if (start) return `${start} – no end`;
+  if (end) return `Until ${end}`;
+  return "No end";
+}

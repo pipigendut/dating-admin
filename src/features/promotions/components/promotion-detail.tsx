@@ -26,9 +26,9 @@ import {
   useSavePromotion,
   useUpdateCode,
 } from "@/features/promotions/api";
-import { grantedLabel, itemLabel, perUserLabel, periodLabel, usesLabel } from "@/features/promotions/format";
+import { grantedLabel, itemLabel, perUserLabel, usesLabel } from "@/features/promotions/format";
 import type { PromoCode, PromotionDetail as Detail } from "@/lib/api/types";
-import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
+import { formatDate, formatDateTime, formatNumber, periodLabel } from "@/lib/format";
 
 import { AddCodeForm, CodeLimitForm, GenerateCodesDialog } from "./code-forms";
 import { PromotionForm } from "./promotion-form";

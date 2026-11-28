@@ -40,7 +40,12 @@ const browser = device({
   user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131.0.0.0 Safari/537.36",
   push: false,
 });
-const oldPhone = device({ platform: "android", device_name: "", device_model: "Pixel 7", signed_out_at: "2026-11-10T10:00:00Z" });
+const oldPhone = device({
+  platform: "android",
+  device_name: "",
+  device_model: "Pixel 7",
+  signed_out_at: "2026-11-10T10:00:00Z",
+});
 
 describe("deviceLabel", () => {
   it("names app devices by name or model, browsers by browser and OS", () => {
@@ -75,14 +80,18 @@ describe("UserDevicesCard", () => {
   });
 
   it("signs a device out after confirming", async () => {
-    vi.mocked(api).mockResolvedValueOnce([phone]).mockResolvedValueOnce([{ ...phone, signed_out_at: "2026-11-28T10:00:00Z", push: false }]);
+    vi.mocked(api)
+      .mockResolvedValueOnce([phone])
+      .mockResolvedValueOnce([{ ...phone, signed_out_at: "2026-11-28T10:00:00Z", push: false }]);
     renderWithQuery(<UserDevicesCard id="user-1" />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
     const dialog = await screen.findByRole("alertdialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Sign out" }));
 
-    await waitFor(() => expect(api).toHaveBeenLastCalledWith(`/users/user-1/devices/${phone.id}/sign-out`, { method: "POST" }));
+    await waitFor(() =>
+      expect(api).toHaveBeenLastCalledWith(`/users/user-1/devices/${phone.id}/sign-out`, { method: "POST" }),
+    );
     expect(await screen.findByText("Signed out")).toBeInTheDocument();
   });
 

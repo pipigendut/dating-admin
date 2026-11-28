@@ -40,7 +40,8 @@ export function useUserDevices(id: string) {
 export function useSignOutDevice(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (deviceId: string) => api<UserDevice[]>(`/users/${id}/devices/${deviceId}/sign-out`, { method: "POST" }),
+    mutationFn: (deviceId: string) =>
+      api<UserDevice[]>(`/users/${id}/devices/${deviceId}/sign-out`, { method: "POST" }),
     onSuccess: (devices) => {
       queryClient.setQueryData(userKeys.devices(id), devices);
       toast.success("Device signed out");

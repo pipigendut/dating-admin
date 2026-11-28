@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import type {
+  AnnouncementStatus,
   EventStatus,
   PromotionStatus,
   PromotionTrigger,
@@ -52,7 +53,7 @@ export function EventStatusBadge({ status }: { status: EventStatus }) {
   return <ToneBadge tone={EVENT_TONES[status]}>{status}</ToneBadge>;
 }
 
-const PROMOTION_TONES: Record<PromotionStatus, keyof typeof tones> = {
+const SCHEDULE_TONES: Record<PromotionStatus | AnnouncementStatus, keyof typeof tones> = {
   running: "green",
   scheduled: "amber",
   paused: "red",
@@ -60,7 +61,11 @@ const PROMOTION_TONES: Record<PromotionStatus, keyof typeof tones> = {
 };
 
 export function PromotionStatusBadge({ status }: { status: PromotionStatus }) {
-  return <ToneBadge tone={PROMOTION_TONES[status]}>{humanize(status)}</ToneBadge>;
+  return <ToneBadge tone={SCHEDULE_TONES[status]}>{humanize(status)}</ToneBadge>;
+}
+
+export function AnnouncementStatusBadge({ status }: { status: AnnouncementStatus }) {
+  return <ToneBadge tone={SCHEDULE_TONES[status]}>{humanize(status)}</ToneBadge>;
 }
 
 export function PromotionTriggerBadge({ trigger }: { trigger: PromotionTrigger }) {

@@ -16,7 +16,7 @@ import { formatDateTime } from "@/lib/format";
 
 const ANY = "any";
 const COLUMNS = 5;
-const TARGET_TYPES = ["user", "verification", "media", "config", "plan", "package", "ad", "admin", "role"];
+const TARGET_TYPES = ["user", "verification", "media", "config", "plan", "package", "announcement", "admin", "role"];
 
 /** Where a target can be opened in the dashboard, if anywhere. */
 function targetHref(log: AuditLog): string | undefined {

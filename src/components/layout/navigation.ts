@@ -51,7 +51,7 @@ export const navigation: NavSection[] = [
     items: [
       { title: "Subscriptions", href: "/subscriptions", icon: CreditCard, permission: "subscriptions.view" },
       { title: "Promotions", href: "/promotions", icon: TicketPercent, permission: "promotions.view" },
-      { title: "Advertisements", href: "/ads", icon: Megaphone, permission: "ads.view" },
+      { title: "Announcements", href: "/announcements", icon: Megaphone, permission: "announcements.view" },
       { title: "App configs", href: "/configs", icon: Settings2, permission: "configs.view" },
     ],
   },

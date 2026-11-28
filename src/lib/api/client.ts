@@ -74,7 +74,7 @@ export async function api<T>(path: string, { method = "GET", body, query, signal
   return parse<T>(res);
 }
 
-/** Uploads an admin file (an ad image) and returns the stored media. */
+/** Uploads an admin file (an announcement image or an event cover) and returns the stored media. */
 export async function uploadFile<T>(file: File, purpose: string): Promise<T> {
   // Make sure the session is fresh first: the upload handler cannot refresh it.
   await api("/auth/me");
