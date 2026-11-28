@@ -6,7 +6,7 @@ admin API of [dating-backend](../dating-backend) under `/api/admin`.
 ## Getting started
 
 ```bash
-cp .env.example .env.local   # BACKEND_URL defaults to http://localhost:8080
+cp .env.example .env   # BACKEND_URL defaults to http://localhost:8080
 npm install
 npm run dev                  # http://localhost:3000
 ```
