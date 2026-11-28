@@ -487,6 +487,26 @@ export interface AdminSession {
 }
 
 /** Who an app user blocked, and who blocked them (directly or via a group they are in). */
+/** An install of the app a user signed in on. */
+export interface UserDevice {
+  id: string;
+  device_id: string;
+  platform: "ios" | "android" | "web";
+  device_name: string;
+  device_model: string;
+  os_version: string;
+  app_version: string;
+  user_agent: string;
+  last_ip: string;
+  /** Whether it receives push notifications. */
+  push: boolean;
+  first_seen_at: string;
+  last_login_at: string;
+  last_seen_at: string;
+  /** Set once the device signed out (or was signed out); null while signed in. */
+  signed_out_at: string | null;
+}
+
 export interface UserBlocks {
   blocked: {
     entity_id: string;

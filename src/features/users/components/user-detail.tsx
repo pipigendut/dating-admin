@@ -19,6 +19,7 @@ import { formatDate, formatDateTime, formatRelative, humanize } from "@/lib/form
 
 import { BanUserDialog, GrantConsumableDialog, GrantSubscriptionDialog } from "./user-actions";
 import { UserBlocksCard } from "./user-blocks-card";
+import { UserDevicesCard } from "./user-devices-card";
 import { UserReportsCard } from "./user-reports-card";
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
@@ -229,6 +230,7 @@ export function UserDetailView({ id }: { id: string }) {
         </CardContent>
       </Card>
 
+      <UserDevicesCard id={user.id} />
       <Can permission="reports.view">
         <UserReportsCard id={user.id} />
       </Can>
