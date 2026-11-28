@@ -16,14 +16,7 @@ import { useSaveEvent } from "@/features/events/api";
 import { normalizeHex, textOn, themeWarnings } from "@/features/events/colors";
 import { errorMessage, uploadFile } from "@/lib/api/client";
 import type { Media, SwipeeEvent } from "@/lib/api/types";
-
-/** "2026-12-01T19:00" in the browser's time zone, for <input type="datetime-local">. */
-export function toLocalInput(iso?: string): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+import { toLocalInput } from "@/lib/format";
 
 const color = z
   .string()

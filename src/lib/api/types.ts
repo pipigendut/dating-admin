@@ -37,6 +37,8 @@ export type Permission =
   | "subscriptions.manage"
   | "events.view"
   | "events.manage"
+  | "promotions.view"
+  | "promotions.manage"
   | "ads.view"
   | "ads.manage"
   | "admins.view"
@@ -417,6 +419,8 @@ export interface Plan {
   id: UUID;
   name: string;
   is_active: boolean;
+  /** Tier order, higher is more (Plus 1, Premium 2, Ultimate 3): a promotion never moves a subscriber down. */
+  rank: number;
   prices: PlanPrice[];
   features: PlanFeature[];
 }
@@ -437,6 +441,64 @@ export interface UserSubscription {
   started_at: ISODate;
   expired_at: ISODate;
   is_active: boolean;
+}
+
+// ---- promotions ----------------------------------------------------------------
+
+/** Derived by the backend: paused (not active), scheduled, running or ended. */
+export type PromotionStatus = "running" | "scheduled" | "ended" | "paused";
+export type PromotionTrigger = "code" | "registration";
+export type ConsumableItem = "boost" | "crush";
+
+export interface Promotion {
+  id: UUID;
+  name: string;
+  description: string;
+  trigger: PromotionTrigger;
+  starts_at: ISODate | null;
+  ends_at: ISODate | null;
+  is_active: boolean;
+  /** null: no limit. */
+  max_total: number | null;
+  max_per_user: number | null;
+  status: PromotionStatus;
+  redemption_count: number;
+  code_count: number;
+  created_at: ISODate;
+}
+
+export type PromotionReward =
+  | { kind: "subscription"; plan_id: UUID; plan_name: string; days: number }
+  | { kind: "consumable"; item_type: ConsumableItem; amount: number };
+
+export interface PromoCode {
+  id: UUID;
+  code: string;
+  /** The code's own limit; null: none (the promotion's limit still applies). */
+  max_redemptions: number | null;
+  is_active: boolean;
+  redemption_count: number;
+  created_at: ISODate;
+}
+
+export interface PromotionDetail extends Promotion {
+  rewards: PromotionReward[];
+  codes: PromoCode[];
+}
+
+/** What one reward actually gave a user. */
+export type GrantedReward =
+  | { kind: "subscription"; plan: string; days: number; until?: ISODate }
+  | { kind: "consumable"; item_type: ConsumableItem; amount: number };
+
+export interface PromotionRedemption {
+  id: UUID;
+  user_id: UUID;
+  user_name: string;
+  /** null for a registration promotion. */
+  code: string | null;
+  rewards: GrantedReward[];
+  created_at: ISODate;
 }
 
 // ---- advertisements ------------------------------------------------------------

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatBytes, formatDate, formatDateTime, formatRelative, humanize } from "./format";
+import { formatBytes, formatDate, formatDateTime, formatRelative, humanize, toLocalInput } from "./format";
 
 describe("dates", () => {
   it("shows a dash for dates that were never set (Go's zero time)", () => {
@@ -13,6 +13,13 @@ describe("dates", () => {
 
   it("formats real dates", () => {
     expect(formatDate("2026-03-05T10:00:00Z")).toBe("5 Mar 2026");
+  });
+
+  it("formats times for datetime inputs in local time", () => {
+    const iso = new Date(2026, 11, 5, 19, 0).toISOString();
+    expect(toLocalInput(iso)).toBe("2026-12-05T19:00");
+    expect(toLocalInput(undefined)).toBe("");
+    expect(toLocalInput(null)).toBe("");
   });
 });
 

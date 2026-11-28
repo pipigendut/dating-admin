@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/api/client";
 import { renderWithQuery } from "@/test/render";
 
-import { EventForm, toLocalInput } from "./event-form";
+import { EventForm } from "./event-form";
 
 vi.mock("@/lib/api/client", () => ({ api: vi.fn(), uploadFile: vi.fn(), errorMessage: (e: Error) => e.message }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -62,11 +62,5 @@ describe("EventForm", () => {
     renderWithQuery(<EventForm onDone={vi.fn()} />);
     fill("Primary color", "#808080");
     expect(await screen.findByRole("alert")).toHaveTextContent(/primary/);
-  });
-
-  it("formats times for datetime inputs in local time", () => {
-    const iso = new Date(2026, 11, 5, 19, 0).toISOString();
-    expect(toLocalInput(iso)).toBe("2026-12-05T19:00");
-    expect(toLocalInput(undefined)).toBe("");
   });
 });

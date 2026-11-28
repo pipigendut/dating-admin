@@ -23,6 +23,7 @@ export const catalogKeys = {
 export interface PlanInput {
   name: string;
   is_active: boolean;
+  rank: number;
   prices: Omit<PlanPrice, "id">[];
   features: Omit<PlanFeature, "id">[];
 }

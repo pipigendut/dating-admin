@@ -7,7 +7,15 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -19,6 +27,7 @@ import { humanize } from "@/lib/format";
 const schema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   is_active: z.boolean(),
+  rank: z.coerce.number<number>().int("A whole number").min(0, "From 0").max(100, "At most 100"),
   prices: z
     .array(
       z.object({
@@ -41,16 +50,18 @@ const schema = z.object({
     }),
   ),
 });
-type Values = z.infer<typeof schema>;
+type Input = z.input<typeof schema>;
+type Values = z.output<typeof schema>;
 
 export function PlanForm({ plan, onDone }: { plan?: Plan; onDone: () => void }) {
   const save = useSavePlan();
   const { data: meta } = useMeta();
-  const form = useForm<Values>({
+  const form = useForm<Input, unknown, Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: plan?.name ?? "",
       is_active: plan?.is_active ?? true,
+      rank: plan?.rank ?? 0,
       prices:
         plan?.prices.map(({ duration_type, price, currency, external_slug }) => ({
           duration_type,
@@ -84,11 +95,23 @@ export function PlanForm({ plan, onDone }: { plan?: Plan; onDone: () => void }) 
   return (
     <form onSubmit={onSubmit}>
       <FieldGroup>
-        <div className="grid grid-cols-[1fr_auto] items-end gap-4">
+        <div className="grid grid-cols-[1fr_6rem_auto] items-end gap-4">
           <Field data-invalid={!!errors.name}>
             <FieldLabel htmlFor="plan-name">Name</FieldLabel>
             <Input id="plan-name" aria-invalid={!!errors.name} {...form.register("name")} />
             <FieldError errors={[errors.name]} />
+          </Field>
+          <Field data-invalid={!!errors.rank}>
+            <FieldLabel htmlFor="plan-rank">Rank</FieldLabel>
+            <Input
+              id="plan-rank"
+              type="number"
+              min={0}
+              max={100}
+              aria-invalid={!!errors.rank}
+              {...form.register("rank")}
+            />
+            <FieldError errors={[errors.rank]} />
           </Field>
           <Field orientation="horizontal">
             <Controller
@@ -99,6 +122,11 @@ export function PlanForm({ plan, onDone }: { plan?: Plan; onDone: () => void }) 
             <FieldLabel htmlFor="plan-active">Active</FieldLabel>
           </Field>
         </div>
+
+        <FieldDescription className="-mt-2">
+          Rank orders the plans by tier, higher is more (Plus 1, Premium 2, Ultimate 3). A promotion never moves a
+          subscriber to a lower plan.
+        </FieldDescription>
 
         <FieldSet>
           <FieldLegend variant="label">Prices</FieldLegend>

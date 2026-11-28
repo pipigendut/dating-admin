@@ -43,54 +43,58 @@ function PlansTab() {
       {error && <ErrorState error={error} />}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {isPending && Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-56" />)}
-        {plans?.map((plan) => (
-          <Card key={plan.id}>
-            <CardHeader className="flex flex-row items-start justify-between">
-              <div className="space-y-1">
-                <CardTitle>{plan.name}</CardTitle>
-                <CardDescription>{plan.features.filter((f) => f.is_active).length} active features</CardDescription>
-              </div>
-              <div className="flex items-center gap-2">
-                <ToneBadge tone={plan.is_active ? "green" : "gray"}>{plan.is_active ? "Active" : "Hidden"}</ToneBadge>
-                <Can permission="subscriptions.manage">
-                  <FormDialog
-                    trigger={
-                      <Button variant="ghost" size="icon" aria-label={`Edit ${plan.name}`}>
-                        <Pencil />
-                      </Button>
-                    }
-                    title={`Edit ${plan.name}`}
-                    className="sm:max-w-2xl"
-                  >
-                    {(close) => <PlanForm plan={plan} onDone={close} />}
-                  </FormDialog>
-                </Can>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="space-y-1">
-                {plan.prices.length === 0 && <p className="text-muted-foreground">No prices</p>}
-                {plan.prices.map((p) => (
-                  <div key={p.duration_type} className="flex justify-between">
-                    <span>{humanize(p.duration_type)}</span>
-                    <span className="font-medium tabular-nums">{formatMoney(p.price, p.currency)}</span>
-                  </div>
-                ))}
-              </div>
-              <ul className="text-muted-foreground list-inside list-disc text-xs">
-                {plan.features
-                  .filter((f) => f.is_active)
-                  .slice(0, 6)
-                  .map((f) => (
-                    <li key={f.feature_key}>
-                      {f.display_title || f.feature_key}
-                      {f.is_consumable && f.amount ? ` × ${f.amount}` : ""}
-                    </li>
+        {plans
+          ?.toSorted((a, b) => a.rank - b.rank)
+          .map((plan) => (
+            <Card key={plan.id}>
+              <CardHeader className="flex flex-row items-start justify-between">
+                <div className="space-y-1">
+                  <CardTitle>{plan.name}</CardTitle>
+                  <CardDescription>
+                    Rank {plan.rank} · {plan.features.filter((f) => f.is_active).length} active features
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ToneBadge tone={plan.is_active ? "green" : "gray"}>{plan.is_active ? "Active" : "Hidden"}</ToneBadge>
+                  <Can permission="subscriptions.manage">
+                    <FormDialog
+                      trigger={
+                        <Button variant="ghost" size="icon" aria-label={`Edit ${plan.name}`}>
+                          <Pencil />
+                        </Button>
+                      }
+                      title={`Edit ${plan.name}`}
+                      className="sm:max-w-2xl"
+                    >
+                      {(close) => <PlanForm plan={plan} onDone={close} />}
+                    </FormDialog>
+                  </Can>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <div className="space-y-1">
+                  {plan.prices.length === 0 && <p className="text-muted-foreground">No prices</p>}
+                  {plan.prices.map((p) => (
+                    <div key={p.duration_type} className="flex justify-between">
+                      <span>{humanize(p.duration_type)}</span>
+                      <span className="font-medium tabular-nums">{formatMoney(p.price, p.currency)}</span>
+                    </div>
                   ))}
-              </ul>
-            </CardContent>
-          </Card>
-        ))}
+                </div>
+                <ul className="text-muted-foreground list-inside list-disc text-xs">
+                  {plan.features
+                    .filter((f) => f.is_active)
+                    .slice(0, 6)
+                    .map((f) => (
+                      <li key={f.feature_key}>
+                        {f.display_title || f.feature_key}
+                        {f.is_consumable && f.amount ? ` × ${f.amount}` : ""}
+                      </li>
+                    ))}
+                </ul>
+              </CardContent>
+            </Card>
+          ))}
       </div>
     </div>
   );

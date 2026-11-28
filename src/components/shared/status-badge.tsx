@@ -1,11 +1,20 @@
 import { Badge } from "@/components/ui/badge";
-import type { EventStatus, ReportStatus, UserStatus, VerificationStatus } from "@/lib/api/types";
+import type {
+  EventStatus,
+  PromotionStatus,
+  PromotionTrigger,
+  ReportStatus,
+  UserStatus,
+  VerificationStatus,
+} from "@/lib/api/types";
+import { humanize } from "@/lib/format";
 
 const tones = {
   green: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
   amber: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
   red: "bg-red-500/10 text-red-700 dark:text-red-400",
   gray: "bg-muted text-muted-foreground",
+  blue: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
 } as const;
 
 export function ToneBadge({ tone, children }: { tone: keyof typeof tones; children: React.ReactNode }) {
@@ -41,4 +50,19 @@ const EVENT_TONES: Record<EventStatus, keyof typeof tones> = {
 
 export function EventStatusBadge({ status }: { status: EventStatus }) {
   return <ToneBadge tone={EVENT_TONES[status]}>{status}</ToneBadge>;
+}
+
+const PROMOTION_TONES: Record<PromotionStatus, keyof typeof tones> = {
+  running: "green",
+  scheduled: "amber",
+  paused: "red",
+  ended: "gray",
+};
+
+export function PromotionStatusBadge({ status }: { status: PromotionStatus }) {
+  return <ToneBadge tone={PROMOTION_TONES[status]}>{humanize(status)}</ToneBadge>;
+}
+
+export function PromotionTriggerBadge({ trigger }: { trigger: PromotionTrigger }) {
+  return trigger === "code" ? <ToneBadge tone="blue">Code</ToneBadge> : <Badge variant="outline">Registration</Badge>;
 }

@@ -9,6 +9,7 @@ import {
   Settings2,
   ShieldCheck,
   CreditCard,
+  TicketPercent,
   UserCog,
   Users,
   type LucideIcon,
@@ -49,6 +50,7 @@ export const navigation: NavSection[] = [
     label: "Business",
     items: [
       { title: "Subscriptions", href: "/subscriptions", icon: CreditCard, permission: "subscriptions.view" },
+      { title: "Promotions", href: "/promotions", icon: TicketPercent, permission: "promotions.view" },
       { title: "Advertisements", href: "/ads", icon: Megaphone, permission: "ads.view" },
       { title: "App configs", href: "/configs", icon: Settings2, permission: "configs.view" },
     ],
