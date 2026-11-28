@@ -1,10 +1,13 @@
 import {
   BadgeCheck,
   CalendarHeart,
+  ChartLine,
   Flag,
   Images,
   LayoutDashboard,
   Megaphone,
+  Package,
+  Receipt,
   ScrollText,
   Settings2,
   ShieldCheck,
@@ -12,6 +15,7 @@ import {
   TicketPercent,
   UserCog,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -50,9 +54,18 @@ export const navigation: NavSection[] = [
     label: "Business",
     items: [
       { title: "Subscriptions", href: "/subscriptions", icon: CreditCard, permission: "subscriptions.view" },
+      { title: "Products", href: "/products", icon: Package, permission: "subscriptions.view" },
       { title: "Promotions", href: "/promotions", icon: TicketPercent, permission: "promotions.view" },
       { title: "Announcements", href: "/announcements", icon: Megaphone, permission: "announcements.view" },
       { title: "App configs", href: "/configs", icon: Settings2, permission: "configs.view" },
+    ],
+  },
+  {
+    label: "Payments",
+    items: [
+      { title: "Orders", href: "/orders", icon: Receipt, permission: "payments.view" },
+      { title: "Revenue", href: "/revenue", icon: ChartLine, permission: "payments.view" },
+      { title: "Payment methods", href: "/payment-methods", icon: Wallet, permission: "payments.view" },
     ],
   },
   {

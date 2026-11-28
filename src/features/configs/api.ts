@@ -49,3 +49,32 @@ export const useReloadConfigs = () =>
   useConfigMutation(() => api("/configs/reload", { method: "POST" }), "Configs reloaded");
 export const useResetConfigs = () =>
   useConfigMutation(() => api("/configs/reset", { method: "POST" }), "Configs reset to defaults");
+
+/** The configs that choose the email provider; the fallback may be "none". */
+export const EMAIL_PROVIDER_KEYS = ["email_provider", "email_fallback_provider"];
+export const NO_EMAIL_FALLBACK = "none";
+
+export interface TestEmailInput {
+  to: string;
+  /** Empty for the selected email_provider. */
+  provider?: string;
+}
+
+/** The provider that sent the test email, and its ID of the message. */
+export interface TestEmailResult {
+  provider: string;
+  message_id: string;
+}
+
+/**
+ * Sends a test email right away (not queued), so a provider can be checked
+ * before switching to it. A provider that refuses answers 400 with its
+ * reason; the dialog shows it.
+ */
+export function useSendTestEmail() {
+  return useMutation({
+    mutationFn: ({ to, provider }: TestEmailInput) =>
+      api<TestEmailResult>("/configs/email/test", { method: "POST", body: { to, ...(provider ? { provider } : {}) } }),
+    meta: { silent: true },
+  });
+}

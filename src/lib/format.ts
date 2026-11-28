@@ -45,16 +45,20 @@ export const formatNumber = (n: number) => new Intl.NumberFormat().format(n);
  */
 const wholeUnits = new Set(["IDR"]);
 
-/** "Rp 20,000", "$9.99": an amount in its currency's symbol and usual precision. */
+/** "Rp 20.000", "$9,99": an amount in its currency's symbol and usual precision, grouped the Indonesian way. */
 export function formatMoney(amount: number, currency: string): string {
   const digits = wholeUnits.has(currency) ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {};
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency,
     currencyDisplay: "narrowSymbol",
     ...digits,
   }).format(amount);
 }
+
+/** "0,7%" from 0.7: a percentage as the API gives it (0 to 100), in Indonesian notation. */
+export const formatPercent = (percent: number) =>
+  new Intl.NumberFormat("id-ID", { style: "percent", maximumFractionDigits: 2 }).format(percent / 100);
 
 /** "verification_selfie" -> "Verification selfie" */
 export const humanize = (key: string) => {

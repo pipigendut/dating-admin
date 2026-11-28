@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BadgeCheck, Ban, Gift, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Ban, Gift, Receipt, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 import { SafeImage } from "@/components/shared/safe-image";
@@ -12,8 +12,9 @@ import { ToneBadge, UserStatusBadge } from "@/components/shared/status-badge";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ordersHref } from "@/features/payments/order-filters";
 import { useUnbanUser, useUser } from "@/features/users/api";
 import { formatDate, formatDateTime, formatRelative, humanize } from "@/lib/format";
 
@@ -165,6 +166,15 @@ export function UserDetailView({ id }: { id: string }) {
           <Card>
             <CardHeader>
               <CardTitle>Subscription</CardTitle>
+              <Can permission="payments.view">
+                <CardAction>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={ordersHref({ user_id: user.id })}>
+                      <Receipt /> Orders
+                    </Link>
+                  </Button>
+                </CardAction>
+              </Can>
             </CardHeader>
             <CardContent className="text-sm">
               {user.subscription ? (

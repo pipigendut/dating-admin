@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { platformsPhrase } from "@/features/payments/format";
 import { api, downloadFile, uploadFile, type Query } from "@/lib/api/client";
 import type {
   Media,
@@ -62,6 +63,17 @@ export interface MethodUpdate {
   is_active: boolean;
 }
 
+/** The toast after saving `method`, which was `before`. */
+export function methodSaved(method: PaymentMethod, before?: PaymentMethod): [string, { description: string }] {
+  const provider = method.supports.find((s) => s.provider_id === method.provider_id)?.provider_name;
+  if (before && before.is_active === method.is_active && before.provider_id !== method.provider_id) {
+    return [`${method.name} now goes through ${provider}`, { description: "New payments go through it." }];
+  }
+  return method.is_active
+    ? [`${method.name} is on`, { description: `Users can pay with it on ${platformsPhrase(method.platforms)}.` }]
+    : [`${method.name} is off`, { description: "The app no longer offers it." }];
+}
+
 /**
  * Picks the provider of a method and switches it on or off. The API refuses
  * a provider that does not support the method (400), or one that is off or
@@ -72,11 +84,38 @@ export function useSetPaymentMethod() {
   return useMutation({
     mutationFn: ({ id, ...body }: MethodUpdate) =>
       api<PaymentMethod[]>(`/payments/methods/${id}`, { method: "PUT", body }),
-    onSuccess: (methods) => {
+    onSuccess: (methods, { id }) => {
+      const before = queryClient.getQueryData<PaymentMethod[]>(paymentKeys.methods)?.find((m) => m.id === id);
       queryClient.setQueryData(paymentKeys.methods, methods);
       // The providers count their active methods.
       void queryClient.invalidateQueries({ queryKey: paymentKeys.providers });
-      toast.success("Payment method saved");
+      const method = methods.find((m) => m.id === id);
+      if (method) toast.success(...methodSaved(method, before));
+    },
+  });
+}
+
+export interface FeeUpdate {
+  method_id: string;
+  provider_id: string;
+  /** In rupiah, zero or more. */
+  fee_flat: number;
+  /** 0 to below 100. */
+  fee_percent: number;
+}
+
+/**
+ * Sets what a provider charges for a method: the fee recorded on orders whose
+ * provider does not report one. It answers with every method.
+ */
+export function useSetProviderFee() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ method_id, provider_id, ...body }: FeeUpdate) =>
+      api<PaymentMethod[]>(`/payments/methods/${method_id}/providers/${provider_id}/fee`, { method: "PUT", body }),
+    onSuccess: (methods) => {
+      queryClient.setQueryData(paymentKeys.methods, methods);
+      toast.success("Fee saved");
     },
   });
 }

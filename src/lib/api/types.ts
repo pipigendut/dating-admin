@@ -545,6 +545,9 @@ export interface Order {
   id: UUID;
   number: string;
   user_id: UUID;
+  user_name: string;
+  /** Null for a user who signed up without one. */
+  user_email: string | null;
   product_id: UUID;
   product: ProductSnapshot;
   amount: number;

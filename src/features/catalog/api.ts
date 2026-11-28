@@ -89,13 +89,22 @@ export function useProducts() {
   return useQuery({ queryKey: catalogKeys.products, queryFn: () => api<Product[]>("/products") });
 }
 
+function saveProduct({ id, ...body }: ProductInput & { id?: string }) {
+  return id
+    ? api<Product>(`/products/${id}`, { method: "PUT", body })
+    : api<Product>("/products", { method: "POST", body });
+}
+
+/**
+ * Creates or edits a product. A code or store product ID another product
+ * uses is refused (409), as is a new code or kind on an edit (400). The form
+ * shows the errors itself.
+ */
 export function useSaveProduct() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...body }: ProductInput & { id?: string }) =>
-      id
-        ? api<Product>(`/products/${id}`, { method: "PUT", body })
-        : api<Product>("/products", { method: "POST", body }),
+    mutationFn: saveProduct,
+    meta: { silent: true },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: catalogKeys.products });
       toast.success("Product saved");
@@ -103,11 +112,28 @@ export function useSaveProduct() {
   });
 }
 
-/** Deletes a product nobody bought; one with orders is refused (409) and must be switched off instead. */
+/** Puts a product on sale or takes it off; people who bought it keep what they bought. */
+export function useSetProductActive() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ product, is_active }: { product: Product; is_active: boolean }) =>
+      saveProduct({ id: product.id, ...toProductInput(product), is_active }),
+    onSuccess: (product) => {
+      void queryClient.invalidateQueries({ queryKey: catalogKeys.products });
+      toast.success(product.is_active ? `${product.name} is on sale` : `${product.name} is off`);
+    },
+  });
+}
+
+/**
+ * Deletes a product nobody bought; one with orders is refused (409) and must
+ * be switched off instead. The delete dialog shows the errors itself.
+ */
 export function useDeleteProduct() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api<null>(`/products/${id}`, { method: "DELETE" }),
+    meta: { silent: true },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: catalogKeys.products });
       toast.success("Product deleted");

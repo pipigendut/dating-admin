@@ -12,6 +12,7 @@ import {
   dailyRows,
   exportQuery,
   inCurrency,
+  methodSaved,
   paymentKeys,
   reportCurrencies,
   useSetPaymentMethodIcon,
@@ -121,5 +122,37 @@ describe("useSetPaymentMethodIcon", () => {
 
     expect(uploadFile).not.toHaveBeenCalled();
     expect(api).toHaveBeenCalledWith("/payments/methods/m1/icon", { method: "PUT", body: { media_id: null } });
+  });
+});
+
+describe("methodSaved", () => {
+  const qris = {
+    id: "m1",
+    name: "QRIS",
+    platforms: ["web"],
+    is_active: true,
+    provider_id: "mid",
+    supports: [
+      { provider_id: "mid", provider_name: "Midtrans" },
+      { provider_id: "xen", provider_name: "Xendit" },
+    ],
+  } as PaymentMethod;
+
+  it("says a method is on, and where", () => {
+    expect(methodSaved(qris, { ...qris, is_active: false })).toEqual([
+      "QRIS is on",
+      { description: "Users can pay with it on the web." },
+    ]);
+    expect(methodSaved({ ...qris, platforms: ["ios", "android"] })[1].description).toBe(
+      "Users can pay with it on iOS and Android.",
+    );
+  });
+
+  it("says a method is off", () => {
+    expect(methodSaved({ ...qris, is_active: false }, qris)[0]).toBe("QRIS is off");
+  });
+
+  it("names the new provider", () => {
+    expect(methodSaved({ ...qris, provider_id: "xen" }, qris)[0]).toBe("QRIS now goes through Xendit");
   });
 });

@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import type {
   AnnouncementStatus,
   EventStatus,
+  OrderStatus,
   PromotionStatus,
   PromotionTrigger,
   ReportStatus,
@@ -70,4 +71,17 @@ export function AnnouncementStatusBadge({ status }: { status: AnnouncementStatus
 
 export function PromotionTriggerBadge({ trigger }: { trigger: PromotionTrigger }) {
   return trigger === "code" ? <ToneBadge tone="blue">Code</ToneBadge> : <Badge variant="outline">Registration</Badge>;
+}
+
+const ORDER_TONES: Record<OrderStatus, keyof typeof tones> = {
+  pending: "amber",
+  paid: "green",
+  failed: "red",
+  expired: "gray",
+  canceled: "gray",
+  refunded: "blue",
+};
+
+export function OrderStatusBadge({ status }: { status: OrderStatus }) {
+  return <ToneBadge tone={ORDER_TONES[status]}>{humanize(status)}</ToneBadge>;
 }

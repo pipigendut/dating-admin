@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { formatBytes, formatDate, formatDateTime, formatMoney, formatRelative, humanize, toLocalInput } from "./format";
+import {
+  formatBytes,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  formatPercent,
+  formatRelative,
+  humanize,
+  toLocalInput,
+} from "./format";
 
 describe("dates", () => {
   it("shows a dash for dates that were never set (Go's zero time)", () => {
@@ -38,10 +47,22 @@ it("humanize turns keys into labels", () => {
 
 describe("formatMoney", () => {
   it.each([
-    [20000, "IDR", "Rp\u00a020,000"],
-    [240000.4, "IDR", "Rp\u00a0240,000"],
-    [9.99, "USD", "$9.99"],
-    [10, "USD", "$10.00"],
-    [1500, "JPY", "¥1,500"],
+    [20000, "IDR", "Rp\u00a020.000"],
+    [240000.4, "IDR", "Rp\u00a0240.000"],
+    [78965000, "IDR", "Rp\u00a078.965.000"],
+    [0, "IDR", "Rp\u00a00"],
+    [9.99, "USD", "$9,99"],
+    [10, "USD", "$10,00"],
+    [1234.5, "EUR", "€1.234,50"],
+    [1500, "JPY", "¥1.500"],
   ])("%d %s -> %s", (amount, currency, label) => expect(formatMoney(amount, currency)).toBe(label));
+});
+
+describe("formatPercent", () => {
+  it.each([
+    [0.7, "0,7%"],
+    [2, "2%"],
+    [2.95, "2,95%"],
+    [15, "15%"],
+  ])("%d -> %s", (percent, label) => expect(formatPercent(percent)).toBe(label));
 });

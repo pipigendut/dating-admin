@@ -15,6 +15,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { usePermission } from "@/features/auth/api";
 import {
+  EMAIL_PROVIDER_KEYS,
+  NO_EMAIL_FALLBACK,
   RATE_LIMITS_KEY,
   useConfigs,
   useReloadConfigs,
@@ -22,6 +24,7 @@ import {
   useUpdateConfig,
 } from "@/features/configs/api";
 import { RateLimitsCard } from "@/features/configs/components/rate-limits";
+import { TestEmailDialog } from "@/features/configs/components/test-email-dialog";
 import type { ConfigEntry, JsonValue } from "@/lib/api/types";
 
 /** An editor that fits the value: a choice, a switch, a number or raw JSON. */
@@ -116,9 +119,21 @@ function ConfigRow({ entry, editable }: { entry: ConfigEntry; editable: boolean 
       <TableCell className="align-top">{editor}</TableCell>
       <TableCell className="text-right align-top">
         {editable && (
-          <Button size="sm" onClick={save} disabled={!dirty || update.isPending}>
-            <Save /> Save
-          </Button>
+          <div className="flex flex-col items-end gap-2">
+            <Button size="sm" onClick={save} disabled={!dirty || update.isPending}>
+              <Save /> Save
+            </Button>
+            {EMAIL_PROVIDER_KEYS.includes(entry.key) && (
+              <TestEmailDialog
+                providers={entry.options?.filter((o) => o !== NO_EMAIL_FALLBACK) ?? []}
+                provider={
+                  entry.key === "email_fallback_provider" && entry.value !== NO_EMAIL_FALLBACK
+                    ? String(entry.value)
+                    : undefined
+                }
+              />
+            )}
+          </div>
         )}
       </TableCell>
     </TableRow>
@@ -165,7 +180,7 @@ export function ConfigsView() {
             <TableRow>
               <TableHead>Config</TableHead>
               <TableHead>Value</TableHead>
-              <TableHead className="w-28" />
+              <TableHead className="w-40" />
             </TableRow>
           </TableHeader>
           <TableBody>
