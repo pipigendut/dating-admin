@@ -23,11 +23,12 @@ import {
   useResetConfigs,
   useUpdateConfig,
 } from "@/features/configs/api";
+import { PagePreview } from "@/features/configs/components/page-preview";
 import { RateLimitsCard } from "@/features/configs/components/rate-limits";
 import { TestEmailDialog } from "@/features/configs/components/test-email-dialog";
 import type { ConfigEntry, JsonValue } from "@/lib/api/types";
 
-/** An editor that fits the value: a choice, a switch, a number or raw JSON. */
+/** An editor that fits the value: a choice, a switch, a number, a page of text or raw JSON. */
 function ConfigRow({ entry, editable }: { entry: ConfigEntry; editable: boolean }) {
   const update = useUpdateConfig();
   const original = JSON.stringify(entry.value);
@@ -52,7 +53,18 @@ function ConfigRow({ entry, editable }: { entry: ConfigEntry; editable: boolean 
   }
 
   let editor: React.ReactNode;
-  if (entry.options?.length) {
+  if (entry.kind === "html" || entry.kind === "text") {
+    editor = (
+      <Textarea
+        className={`w-[32rem] max-w-full ${entry.kind === "html" ? "font-mono text-xs" : ""}`}
+        rows={10}
+        value={String(draft ?? "")}
+        onChange={(e) => setDraft(e.target.value)}
+        disabled={!editable}
+        aria-label={entry.key}
+      />
+    );
+  } else if (entry.options?.length) {
     editor = (
       <Select value={String(draft)} onValueChange={setDraft} disabled={!editable}>
         <SelectTrigger className="w-44" aria-label={entry.key}>
@@ -123,6 +135,7 @@ function ConfigRow({ entry, editable }: { entry: ConfigEntry; editable: boolean 
             <Button size="sm" onClick={save} disabled={!dirty || update.isPending}>
               <Save /> Save
             </Button>
+            {entry.kind === "html" && <PagePreview html={String(draft ?? "")} title={entry.key} />}
             {EMAIL_PROVIDER_KEYS.includes(entry.key) && (
               <TestEmailDialog
                 providers={entry.options?.filter((o) => o !== NO_EMAIL_FALLBACK) ?? []}

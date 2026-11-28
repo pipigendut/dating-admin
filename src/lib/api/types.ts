@@ -388,6 +388,8 @@ export type JsonValue = string | number | boolean | null | JsonValue[] | { [key:
 export interface ConfigEntry {
   key: string;
   value: JsonValue;
+  /** How it is edited; html and text are pages of text (e.g. the website's help page). Empty without a spec. */
+  kind: "" | "int" | "number" | "bool" | "string" | "json" | "html" | "text";
   description: string;
   options?: string[];
 }
