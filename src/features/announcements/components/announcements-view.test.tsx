@@ -76,7 +76,7 @@ describe("AnnouncementsView", () => {
     expect(within(speed).getByText("Running")).toBeInTheDocument();
     expect(within(speed).getByText("Premium users")).toBeInTheDocument();
     expect(within(speed).getByText("Once a day")).toBeInTheDocument();
-    expect(within(speed).getByText("12,840")).toBeInTheDocument();
+    expect(within(speed).getByText("12.840")).toBeInTheDocument();
     expect(within(speed).getByText("10")).toBeInTheDocument();
     expect(within(speed).getByText("Button: See events")).toBeInTheDocument();
     expect(within(speed).getByText(/^20 Nov 2026 – 31 Dec 2026$/)).toBeInTheDocument();

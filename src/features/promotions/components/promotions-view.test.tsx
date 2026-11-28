@@ -64,7 +64,7 @@ describe("PromotionsView", () => {
 
     expect(within(welcome).getByText("Registration")).toBeInTheDocument();
     expect(within(welcome).getByText("Running")).toBeInTheDocument();
-    expect(within(welcome).getByText("2,318")).toBeInTheDocument();
+    expect(within(welcome).getByText("2.318")).toBeInTheDocument();
     expect(within(welcome).getByText("No end")).toBeInTheDocument();
 
     const holiday = screen.getByRole("link", { name: "Swipee Holiday Gift" }).closest("tr")!;
@@ -76,7 +76,7 @@ describe("PromotionsView", () => {
     expect(screen.getByText("Paused")).toBeInTheDocument();
     expect(screen.getByText("Scheduled")).toBeInTheDocument();
     expect(screen.getByText("Ended")).toBeInTheDocument();
-    expect(screen.getByText("0 / 2,000")).toBeInTheDocument();
+    expect(screen.getByText("0 / 2.000")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Launch week" })).toHaveAttribute("href", `/promotions/${items[4].id}`);
     expect(screen.getByRole("button", { name: "New promotion" })).toBeInTheDocument();
   });

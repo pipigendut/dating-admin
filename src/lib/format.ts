@@ -37,7 +37,8 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export const formatNumber = (n: number) => new Intl.NumberFormat().format(n);
+/** "3.306": counts grouped the Indonesian way, like money. */
+export const formatNumber = (n: number) => new Intl.NumberFormat("id-ID").format(n);
 
 /**
  * Currencies priced in whole units, though ISO 4217 gives them cents: nobody

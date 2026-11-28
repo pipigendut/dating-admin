@@ -5,6 +5,7 @@ import {
   formatDate,
   formatDateTime,
   formatMoney,
+  formatNumber,
   formatPercent,
   formatRelative,
   humanize,
@@ -65,4 +66,11 @@ describe("formatPercent", () => {
     [2.95, "2,95%"],
     [15, "15%"],
   ])("%d -> %s", (percent, label) => expect(formatPercent(percent)).toBe(label));
+});
+
+describe("formatNumber", () => {
+  it("groups the Indonesian way, like money", () => {
+    expect(formatNumber(3306)).toBe("3.306");
+    expect(formatNumber(1234567)).toBe("1.234.567");
+  });
 });

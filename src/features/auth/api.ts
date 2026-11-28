@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
 
 import { api } from "@/lib/api/client";
 import type { Me, Meta, Permission, TwoFactorSetup, TwoFactorStatus } from "@/lib/api/types";
@@ -11,9 +12,31 @@ export const authKeys = {
   meta: ["meta"] as const,
 };
 
-/** The signed-in admin. Permissions drive what the dashboard shows. */
-export function useMe() {
-  return useQuery({ queryKey: authKeys.me, queryFn: () => api<Me>("/auth/me"), staleTime: 60_000 });
+const noSubscription = () => () => {};
+
+/**
+ * False while React hydrates the server's HTML, true from then on. The server
+ * renders without the signed-in admin, so anything that depends on them must
+ * render the same way until hydration is over, even when the client already
+ * has them cached (a part of the page that streams in later would otherwise
+ * not match the server's HTML).
+ */
+function useHydrated(): boolean {
+  return useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+}
+
+/**
+ * The signed-in admin; their permissions drive what the dashboard shows.
+ * Pending until hydration is over, as the server rendered it.
+ */
+export function useMe(): { data: Me | undefined; isPending: boolean } {
+  const { data, isPending } = useQuery({ queryKey: authKeys.me, queryFn: () => api<Me>("/auth/me"), staleTime: 60_000 });
+  const hydrated = useHydrated();
+  return hydrated ? { data, isPending } : { data: undefined, isPending: true };
 }
 
 /** Whether the signed-in admin holds a permission (false while loading). */
