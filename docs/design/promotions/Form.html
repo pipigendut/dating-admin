@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promotion form · Swipee Admin mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(1 0 0); --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0); --popover: oklch(1 0 0);
+  --primary: oklch(0.205 0 0); --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0); --muted: oklch(0.97 0 0); --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0); --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0); --input: oklch(0.922 0 0); --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0); --sidebar-foreground: oklch(0.145 0 0); --sidebar-accent: oklch(0.97 0 0); --sidebar-border: oklch(0.922 0 0);
+  --radius: 0.625rem;
+}
+* { box-sizing: border-box; border-color: var(--border); }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 20px; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+.mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+.muted { color: var(--muted-foreground); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Shell: sidebar + inset */
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 256px; flex-shrink: 0; background: var(--sidebar); border-right: 1px solid var(--sidebar-border); display: flex; flex-direction: column; color: var(--sidebar-foreground); }
+.sb-pad { padding: 8px; }
+.sb-btn { display: flex; align-items: center; gap: 8px; height: 32px; padding: 8px; border-radius: 6px; font-size: 14px; }
+.sb-btn[aria-current="page"] { background: var(--sidebar-accent); font-weight: 500; }
+.sb-lg { height: 48px; }
+.sb-label { height: 32px; display: flex; align-items: center; padding: 0 8px; font-size: 12px; font-weight: 500; color: oklch(0.145 0 0 / 0.7); }
+.sb-menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.logo { width: 32px; height: 32px; border-radius: 10px; background: var(--primary); color: var(--primary-foreground); display: flex; align-items: center; justify-content: center; font-weight: 600; }
+.inset { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--border); background: oklch(1 0 0 / 0.8); }
+.vsep { width: 1px; height: 16px; background: var(--border); margin-right: 8px; }
+main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+
+/* Primitives */
+h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--radius); border: 1px solid transparent; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; background: var(--primary); color: var(--primary-foreground); }
+.btn-outline { background: var(--background); border-color: var(--border); color: var(--foreground); }
+.btn-ghost { background: transparent; color: var(--foreground); }
+.btn-secondary { background: var(--secondary); color: var(--foreground); }
+.btn-sm { height: 28px; padding: 0 10px; font-size: 12.8px; border-radius: 8px; gap: 4px; }
+.btn-sm svg { width: 14px; height: 14px; }
+.btn-icon { width: 32px; padding: 0; }
+.btn-icon-sm { width: 28px; height: 28px; padding: 0; border-radius: 8px; }
+.btn[disabled] { opacity: 0.5; pointer-events: none; }
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
+.b-green { background: oklch(0.696 0.17 162.48 / 0.1); color: oklch(0.508 0.118 165.612); }
+.b-amber { background: oklch(0.769 0.188 70.08 / 0.1); color: oklch(0.555 0.163 48.998); }
+.b-red { background: oklch(0.637 0.237 25.331 / 0.1); color: oklch(0.505 0.213 27.518); }
+.b-gray { background: var(--muted); color: var(--muted-foreground); }
+.b-blue { background: oklch(0.623 0.214 259.815 / 0.1); color: oklch(0.488 0.243 264.376); }
+.b-outline { border-color: var(--border); color: var(--foreground); }
+.input { height: 32px; width: 100%; min-width: 0; border-radius: var(--radius); border: 1px solid var(--input); background: transparent; padding: 4px 10px; font: 400 14px 'Geist', system-ui, sans-serif; color: var(--foreground); outline: 0; }
+.input::placeholder { color: var(--muted-foreground); }
+.input.mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+.input[disabled] { opacity: 0.5; background: oklch(0.922 0 0 / 0.5); }
+.select { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 32px; padding: 0 8px 0 10px; border-radius: var(--radius); border: 1px solid var(--input); font-size: 14px; white-space: nowrap; background: transparent; }
+.select svg { color: var(--muted-foreground); }
+.switch { position: relative; display: inline-flex; width: 32px; height: 18.4px; border-radius: 999px; background: var(--input); flex-shrink: 0; border: 1px solid transparent; }
+.switch::after { content: ""; position: absolute; top: 0.2px; left: 0; width: 16px; height: 16px; border-radius: 999px; background: var(--background); }
+.switch[aria-checked="true"] { background: var(--primary); }
+.switch[aria-checked="true"]::after { left: 14px; }
+.switch-sm { width: 24px; height: 14px; }
+.switch-sm::after { width: 12px; height: 12px; }
+.switch-sm[aria-checked="true"]::after { left: 10px; }
+
+.card { display: flex; flex-direction: column; gap: 16px; padding: 16px 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px oklch(0.145 0 0 / 0.1); overflow: hidden; font-size: 14px; }
+.card-h { padding: 0 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; }
+.card-t { margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; }
+.card-d { margin: 0; font-size: 14px; color: var(--muted-foreground); grid-column: 1; }
+.card-a { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 8px; }
+.card-c { padding: 0 16px; }
+
+.tbl-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { height: 40px; padding: 0 8px; text-align: left; font-weight: 500; white-space: nowrap; }
+td { padding: 8px; white-space: nowrap; vertical-align: middle; }
+thead tr, tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:last-child { border-bottom: 0; }
+th:first-child, td:first-child { padding-left: 12px; }
+th:last-child, td:last-child { padding-right: 12px; }
+
+dl.kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; margin: 0; }
+dl.kv dt { color: var(--muted-foreground); }
+dl.kv dd { margin: 0; }
+.bar { height: 8px; max-width: 256px; border-radius: 999px; background: var(--muted); overflow: hidden; margin-top: 4px; }
+.bar > span { display: block; height: 100%; background: var(--primary); }
+
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; }
+.avatar { width: 28px; height: 28px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.link { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: oklch(0.145 0 0 / 0.25); }
+
+/* Dialogs (shown open, over the black/10 overlay) */
+.dialog { position: relative; width: 100%; display: grid; gap: 16px; padding: 16px; border-radius: 14px; background: var(--popover); box-shadow: 0 0 0 1px oklch(0.145 0 0 / 0.1), 0 10px 30px oklch(0 0 0 / 0.08); font-size: 14px; }
+.dialog-close { position: absolute; top: 8px; right: 8px; }
+.dlg-h { display: flex; flex-direction: column; gap: 8px; padding-right: 24px; }
+.dlg-t { margin: 0; font-size: 16px; line-height: 1; font-weight: 500; }
+.dlg-d { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+.dlg-f { margin: 0 -16px -16px; padding: 16px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); background: oklch(0.97 0 0 / 0.5); border-radius: 0 0 14px 14px; }
+.fgroup { display: flex; flex-direction: column; gap: 20px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.flabel { font-size: 14px; font-weight: 500; line-height: 1.375; }
+.fdesc { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+.choice.on { border-color: oklch(0.205 0 0 / 0.3); background: oklch(0.205 0 0 / 0.05); }
+.choice.off { opacity: 0.5; }
+.radio { width: 16px; height: 16px; border-radius: 999px; border: 1px solid var(--input); flex-shrink: 0; margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; }
+.radio.on { border-color: var(--primary); }
+.radio.on::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--primary); }
+.legend { font-size: 16px; font-weight: 500; margin: 0; }
+.hr { height: 1px; background: var(--border); }
+.callout { display: flex; gap: 8px; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border); background: oklch(0.97 0 0 / 0.5); font-size: 14px; color: var(--muted-foreground); }
+.callout svg { flex-shrink: 0; margin-top: 2px; }
+
+/* Canvas for dialog mockups */
+.canvas { min-height: 100vh; width: max-content; background: oklch(0.955 0 0); padding: 32px; display: flex; gap: 32px; align-items: flex-start; }
+.frame { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.frame-cap { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.menu { position: absolute; left: 0; margin: 0; padding: 4px; list-style: none; border-radius: var(--radius); background: var(--popover); box-shadow: 0 0 0 1px oklch(0.145 0 0 / 0.1), 0 4px 12px oklch(0 0 0 / 0.08); } .menu li { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 8px; border-radius: 6px; font-size: 14px; } .menu li[aria-selected=true] { background: var(--accent); }</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="frame"><div class="frame-cap">New promotion (dialog from "New promotion" on the list)</div><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="t-0" style="width:576px">
+  <button type="button" class="btn btn-ghost btn-icon-sm dialog-close" aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  <div class="dlg-h"><h2 class="dlg-t" id="t-0">New promotion</h2><p class="dlg-d">Add its codes after creating it.</p></div>
+  <form class="fgroup" onsubmit="return false">
+    <div class="field"><label class="flabel" for="n-0">Name</label><input class="input" id="n-0" value="" placeholder="Shown to the user after redeeming"></div>
+    <div class="field"><label class="flabel" for="d-0">Description</label><textarea class="input" id="d-0" rows="2" style="height:auto;resize:none;padding:8px 10px" placeholder="Optional, also shown in the app"></textarea></div>
+
+    <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px">
+      <legend class="flabel" style="margin-bottom:8px;padding:0">Trigger</legend>
+      <div class="grid2">
+        <label class="choice on"><span class="radio on" role="radio" aria-checked="true"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">Code</span><span class="muted">Users type one of its codes.</span></span></label>
+        <label class="choice"><span class="radio" role="radio" aria-checked="false"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">Registration</span><span class="muted">Given on sign-up. No codes.</span></span></label>
+      </div>
+      
+    </fieldset>
+
+    <div class="grid2">
+      <div class="field"><label class="flabel" for="s-0">Starts</label><input class="input" type="datetime-local" id="s-0" value=""></div>
+      <div class="field"><label class="flabel" for="e-0">Ends</label><input class="input" type="datetime-local" id="e-0" value=""></div>
+    </div>
+    <p class="fdesc" style="margin-top:-12px">Leave empty to start now and never end.</p>
+
+    <div style="display:flex;align-items:center;gap:12px"><span role="switch" class="switch" aria-checked="true" aria-labelledby="a-0"></span><span style="display:flex;flex-direction:column"><span class="flabel" id="a-0">Active</span><span class="fdesc">Paused promotions accept no codes.</span></span></div>
+
+    <div class="grid2">
+      <div class="field"><label class="flabel" for="mt-0">Max redemptions</label><input class="input num" type="number" id="mt-0" value=""><p class="fdesc">Leave empty for no limit.</p></div>
+      <div class="field"><label class="flabel" for="mu-0">Max per user</label><input class="input num" type="number" id="mu-0" value="1"><p class="fdesc">Leave empty for no limit.</p></div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="field" style="gap:12px">
+      <div style="display:flex;flex-direction:column;gap:2px"><span class="flabel">Rewards</span><span class="fdesc">Subscription days extend a running plan and never downgrade it.</span></div>
+      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><li style="display:grid;grid-template-columns:150px 1fr 120px 28px;gap:8px;align-items:center">
+  <button type="button" class="select" aria-label="Kind, reward 1">Subscription <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="select" aria-label="Plan, reward 1">Premium <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div style="position:relative"><input class="input num" value="7" aria-label="Days, reward 1" style="padding-right:42px"><span class="muted" style="position:absolute;right:10px;top:6px">days</span></div>
+  <button type="button" class="btn btn-ghost btn-icon-sm" aria-label="Remove reward 1" style="color:var(--muted-foreground)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+</li></ul>
+      <button type="button" class="btn btn-outline btn-sm" style="width:fit-content"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Add reward</button>
+    </div>
+
+    <div class="dlg-f"><button type="button" class="btn btn-outline">Cancel</button><button type="submit" class="btn">Create promotion</button></div>
+  </form>
+</div></div>
+  <div class="frame"><div class="frame-cap">Edit promotion (trigger locked)</div><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="t-1" style="width:576px">
+  <button type="button" class="btn btn-ghost btn-icon-sm dialog-close" aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  <div class="dlg-h"><h2 class="dlg-t" id="t-1">Edit promotion</h2></div>
+  <form class="fgroup" onsubmit="return false">
+    <div class="field"><label class="flabel" for="n-1">Name</label><input class="input" id="n-1" value="Swipee Holiday Gift" placeholder="Shown to the user after redeeming"></div>
+    <div class="field"><label class="flabel" for="d-1">Description</label><textarea class="input" id="d-1" rows="2" style="height:auto;resize:none;padding:8px 10px" placeholder="Optional, also shown in the app">A month of everything, on us. Happy holidays.</textarea></div>
+
+    <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px" disabled>
+      <legend class="flabel" style="margin-bottom:8px;padding:0">Trigger</legend>
+      <div class="grid2">
+        <label class="choice on off"><span class="radio on" role="radio" aria-checked="true" aria-disabled="true"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">Code</span><span class="muted">Users type one of its codes.</span></span></label>
+        <label class="choice off"><span class="radio" role="radio" aria-checked="false" aria-disabled="true"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">Registration</span><span class="muted">Given on sign-up. No codes.</span></span></label>
+      </div>
+      <p class="fdesc">The trigger cannot change after creating.</p>
+    </fieldset>
+
+    <div class="grid2">
+      <div class="field"><label class="flabel" for="s-1">Starts</label><input class="input" type="datetime-local" id="s-1" value="2026-11-20T00:00"></div>
+      <div class="field"><label class="flabel" for="e-1">Ends</label><input class="input" type="datetime-local" id="e-1" value="2026-12-31T23:59"></div>
+    </div>
+    <p class="fdesc" style="margin-top:-12px">Leave empty to start now and never end.</p>
+
+    <div style="display:flex;align-items:center;gap:12px"><span role="switch" class="switch" aria-checked="true" aria-labelledby="a-1"></span><span style="display:flex;flex-direction:column"><span class="flabel" id="a-1">Active</span><span class="fdesc">Paused promotions accept no codes.</span></span></div>
+
+    <div class="grid2">
+      <div class="field"><label class="flabel" for="mt-1">Max redemptions</label><input class="input num" type="number" id="mt-1" value="500"><p class="fdesc">Leave empty for no limit.</p></div>
+      <div class="field"><label class="flabel" for="mu-1">Max per user</label><input class="input num" type="number" id="mu-1" value="1"><p class="fdesc">Leave empty for no limit.</p></div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="field" style="gap:12px">
+      <div style="display:flex;flex-direction:column;gap:2px"><span class="flabel">Rewards</span><span class="fdesc">Subscription days extend a running plan and never downgrade it.</span></div>
+      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><li style="display:grid;grid-template-columns:150px 1fr 120px 28px;gap:8px;align-items:center">
+  <button type="button" class="select" aria-label="Kind, reward 1">Subscription <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="select" aria-label="Plan, reward 1">Ultimate <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div style="position:relative"><input class="input num" value="30" aria-label="Days, reward 1" style="padding-right:42px"><span class="muted" style="position:absolute;right:10px;top:6px">days</span></div>
+  <button type="button" class="btn btn-ghost btn-icon-sm" aria-label="Remove reward 1" style="color:var(--muted-foreground)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+</li><li style="display:grid;grid-template-columns:150px 1fr 120px 28px;gap:8px;align-items:center">
+  <button type="button" class="select" aria-label="Kind, reward 2">Item <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="select" aria-label="Item, reward 2">Crushes <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div style="position:relative"><input class="input num" value="10" aria-label="Amount, reward 2" style="padding-right:56px"><span class="muted" style="position:absolute;right:10px;top:6px">amount</span></div>
+  <button type="button" class="btn btn-ghost btn-icon-sm" aria-label="Remove reward 2" style="color:var(--muted-foreground)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+</li><li style="display:grid;grid-template-columns:150px 1fr 120px 28px;gap:8px;align-items:center">
+  <button type="button" class="select" aria-label="Kind, reward 3">Item <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="select" aria-label="Item, reward 3">Boosts <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div style="position:relative"><input class="input num" value="3" aria-label="Amount, reward 3" style="padding-right:56px"><span class="muted" style="position:absolute;right:10px;top:6px">amount</span></div>
+  <button type="button" class="btn btn-ghost btn-icon-sm" aria-label="Remove reward 3" style="color:var(--muted-foreground)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+</li></ul>
+      <button type="button" class="btn btn-outline btn-sm" style="width:fit-content"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Add reward</button>
+    </div>
+
+    <div class="dlg-f"><button type="button" class="btn btn-outline">Cancel</button><button type="submit" class="btn">Save</button></div>
+  </form>
+</div></div>
+  <div class="frame"><div class="frame-cap">Rewards editor: the selects open</div>
+    <div class="dialog" style="width:420px;gap:10px">
+      <span class="flabel">Kind</span>
+      <div style="position:relative;height:130px">
+        <button type="button" class="select" style="width:150px" aria-expanded="true">Subscription <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="menu" role="listbox" aria-label="Kind" style="top:36px;width:150px"><li role="option" aria-selected="true">Subscription <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></li><li role="option">Item</li></ul>
+      </div>
+      <span class="flabel">Plan, when the kind is Subscription</span>
+      <div style="position:relative;height:150px">
+        <button type="button" class="select" style="width:200px" aria-expanded="true">Ultimate <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="menu" role="listbox" aria-label="Plan" style="top:36px;width:200px"><li role="option">Plus</li><li role="option">Premium</li><li role="option" aria-selected="true">Ultimate <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></li></ul>
+      </div>
+      <span class="flabel">Item, when the kind is Item</span>
+      <div style="position:relative;height:120px">
+        <button type="button" class="select" style="width:200px" aria-expanded="true">Crushes <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="menu" role="listbox" aria-label="Item" style="top:36px;width:200px"><li role="option">Boosts</li><li role="option" aria-selected="true">Crushes <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></li></ul>
+      </div>
+      <p class="fdesc">Days and amounts are whole numbers from 1. One row per kind of reward; a plan can appear once.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

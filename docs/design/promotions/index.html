@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promotions · Swipee Admin mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(1 0 0); --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0); --popover: oklch(1 0 0);
+  --primary: oklch(0.205 0 0); --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0); --muted: oklch(0.97 0 0); --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0); --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0); --input: oklch(0.922 0 0); --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0); --sidebar-foreground: oklch(0.145 0 0); --sidebar-accent: oklch(0.97 0 0); --sidebar-border: oklch(0.922 0 0);
+  --radius: 0.625rem;
+}
+* { box-sizing: border-box; border-color: var(--border); }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 20px; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+.mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+.muted { color: var(--muted-foreground); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Shell: sidebar + inset */
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 256px; flex-shrink: 0; background: var(--sidebar); border-right: 1px solid var(--sidebar-border); display: flex; flex-direction: column; color: var(--sidebar-foreground); }
+.sb-pad { padding: 8px; }
+.sb-btn { display: flex; align-items: center; gap: 8px; height: 32px; padding: 8px; border-radius: 6px; font-size: 14px; }
+.sb-btn[aria-current="page"] { background: var(--sidebar-accent); font-weight: 500; }
+.sb-lg { height: 48px; }
+.sb-label { height: 32px; display: flex; align-items: center; padding: 0 8px; font-size: 12px; font-weight: 500; color: oklch(0.145 0 0 / 0.7); }
+.sb-menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.logo { width: 32px; height: 32px; border-radius: 10px; background: var(--primary); color: var(--primary-foreground); display: flex; align-items: center; justify-content: center; font-weight: 600; }
+.inset { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--border); background: oklch(1 0 0 / 0.8); }
+.vsep { width: 1px; height: 16px; background: var(--border); margin-right: 8px; }
+main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+
+/* Primitives */
+h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--radius); border: 1px solid transparent; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; background: var(--primary); color: var(--primary-foreground); }
+.btn-outline { background: var(--background); border-color: var(--border); color: var(--foreground); }
+.btn-ghost { background: transparent; color: var(--foreground); }
+.btn-secondary { background: var(--secondary); color: var(--foreground); }
+.btn-sm { height: 28px; padding: 0 10px; font-size: 12.8px; border-radius: 8px; gap: 4px; }
+.btn-sm svg { width: 14px; height: 14px; }
+.btn-icon { width: 32px; padding: 0; }
+.btn-icon-sm { width: 28px; height: 28px; padding: 0; border-radius: 8px; }
+.btn[disabled] { opacity: 0.5; pointer-events: none; }
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
+.b-green { background: oklch(0.696 0.17 162.48 / 0.1); color: oklch(0.508 0.118 165.612); }
+.b-amber { background: oklch(0.769 0.188 70.08 / 0.1); color: oklch(0.555 0.163 48.998); }
+.b-red { background: oklch(0.637 0.237 25.331 / 0.1); color: oklch(0.505 0.213 27.518); }
+.b-gray { background: var(--muted); color: var(--muted-foreground); }
+.b-blue { background: oklch(0.623 0.214 259.815 / 0.1); color: oklch(0.488 0.243 264.376); }
+.b-outline { border-color: var(--border); color: var(--foreground); }
+.input { height: 32px; width: 100%; min-width: 0; border-radius: var(--radius); border: 1px solid var(--input); background: transparent; padding: 4px 10px; font: 400 14px 'Geist', system-ui, sans-serif; color: var(--foreground); outline: 0; }
+.input::placeholder { color: var(--muted-foreground); }
+.input.mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+.input[disabled] { opacity: 0.5; background: oklch(0.922 0 0 / 0.5); }
+.select { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 32px; padding: 0 8px 0 10px; border-radius: var(--radius); border: 1px solid var(--input); font-size: 14px; white-space: nowrap; background: transparent; }
+.select svg { color: var(--muted-foreground); }
+.switch { position: relative; display: inline-flex; width: 32px; height: 18.4px; border-radius: 999px; background: var(--input); flex-shrink: 0; border: 1px solid transparent; }
+.switch::after { content: ""; position: absolute; top: 0.2px; left: 0; width: 16px; height: 16px; border-radius: 999px; background: var(--background); }
+.switch[aria-checked="true"] { background: var(--primary); }
+.switch[aria-checked="true"]::after { left: 14px; }
+.switch-sm { width: 24px; height: 14px; }
+.switch-sm::after { width: 12px; height: 12px; }
+.switch-sm[aria-checked="true"]::after { left: 10px; }
+
+.card { display: flex; flex-direction: column; gap: 16px; padding: 16px 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px oklch(0.145 0 0 / 0.1); overflow: hidden; font-size: 14px; }
+.card-h { padding: 0 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; }
+.card-t { margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; }
+.card-d { margin: 0; font-size: 14px; color: var(--muted-foreground); grid-column: 1; }
+.card-a { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 8px; }
+.card-c { padding: 0 16px; }
+
+.tbl-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { height: 40px; padding: 0 8px; text-align: left; font-weight: 500; white-space: nowrap; }
+td { padding: 8px; white-space: nowrap; vertical-align: middle; }
+thead tr, tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:last-child { border-bottom: 0; }
+th:first-child, td:first-child { padding-left: 12px; }
+th:last-child, td:last-child { padding-right: 12px; }
+
+dl.kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; margin: 0; }
+dl.kv dt { color: var(--muted-foreground); }
+dl.kv dd { margin: 0; }
+.bar { height: 8px; max-width: 256px; border-radius: 999px; background: var(--muted); overflow: hidden; margin-top: 4px; }
+.bar > span { display: block; height: 100%; background: var(--primary); }
+
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; }
+.avatar { width: 28px; height: 28px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.link { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: oklch(0.145 0 0 / 0.25); }
+
+/* Dialogs (shown open, over the black/10 overlay) */
+.dialog { position: relative; width: 100%; display: grid; gap: 16px; padding: 16px; border-radius: 14px; background: var(--popover); box-shadow: 0 0 0 1px oklch(0.145 0 0 / 0.1), 0 10px 30px oklch(0 0 0 / 0.08); font-size: 14px; }
+.dialog-close { position: absolute; top: 8px; right: 8px; }
+.dlg-h { display: flex; flex-direction: column; gap: 8px; padding-right: 24px; }
+.dlg-t { margin: 0; font-size: 16px; line-height: 1; font-weight: 500; }
+.dlg-d { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+.dlg-f { margin: 0 -16px -16px; padding: 16px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); background: oklch(0.97 0 0 / 0.5); border-radius: 0 0 14px 14px; }
+.fgroup { display: flex; flex-direction: column; gap: 20px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.flabel { font-size: 14px; font-weight: 500; line-height: 1.375; }
+.fdesc { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+.choice.on { border-color: oklch(0.205 0 0 / 0.3); background: oklch(0.205 0 0 / 0.05); }
+.choice.off { opacity: 0.5; }
+.radio { width: 16px; height: 16px; border-radius: 999px; border: 1px solid var(--input); flex-shrink: 0; margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; }
+.radio.on { border-color: var(--primary); }
+.radio.on::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--primary); }
+.legend { font-size: 16px; font-weight: 500; margin: 0; }
+.hr { height: 1px; background: var(--border); }
+.callout { display: flex; gap: 8px; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border); background: oklch(0.97 0 0 / 0.5); font-size: 14px; color: var(--muted-foreground); }
+.callout svg { flex-shrink: 0; margin-top: 2px; }
+
+/* Canvas for dialog mockups */
+.canvas { min-height: 100vh; width: max-content; background: oklch(0.955 0 0); padding: 32px; display: flex; gap: 32px; align-items: flex-start; }
+.frame { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.frame-cap { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+iframe { border: 1px solid var(--border); border-radius: 14px; background: #fff; display: block; }</style>
+</head>
+<body>
+<div style="padding:32px;display:flex;flex-direction:column;gap:12px;max-width:none">
+<h1>Promotions · admin mockup</h1>
+<p class="muted" style="margin:0;max-width:760px">Static mockups for promo codes in the admin dashboard, drawn with the dashboard's own shadcn/ui tokens (Geist, neutral palette, 10px radius). A promotion gives subscription days and/or Boosts and Crushes, by code or on registration. Create and edit are dialogs, like events.</p>
+<nav aria-label="Pages" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline" href="List.html">List</a><a class="btn btn-outline" href="Detail.html">Detail</a><a class="btn btn-outline" href="Form.html">Form</a><a class="btn btn-outline" href="Codes.html">Code dialogs</a></nav>
+</div>
+<div style="padding:0 32px 48px;display:flex;flex-direction:column;gap:40px">
+  <figure style="margin:0"><figcaption class="frame-cap" style="margin-bottom:10px">List</figcaption><iframe src="List.html" width="1440" height="800" title="Promotions list"></iframe></figure>
+  <figure style="margin:0"><figcaption class="frame-cap" style="margin-bottom:10px">Detail</figcaption><iframe src="Detail.html" width="1440" height="1291" title="Promotion detail"></iframe></figure>
+  <figure style="margin:0"><figcaption class="frame-cap" style="margin-bottom:10px">Create and edit</figcaption><iframe src="Form.html" width="1700" height="1056" title="Promotion form"></iframe></figure>
+  <figure style="margin:0"><figcaption class="frame-cap" style="margin-bottom:10px">Code dialogs</figcaption><iframe src="Codes.html" width="1440" height="736" title="Code dialogs"></iframe></figure>
+</div>
+</body>
+</html>
