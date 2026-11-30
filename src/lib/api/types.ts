@@ -284,6 +284,12 @@ export interface EventOrganizer {
 }
 
 /** An event (named so it does not clash with the DOM's Event). */
+/**
+ * public: listed in the app, people request to join (organizers approve).
+ * private: only through organizers' invitations and the share link.
+ */
+export type EventVisibility = "public" | "private";
+
 export interface SwipeeEvent {
   id: UUID;
   title: string;
@@ -297,6 +303,7 @@ export interface SwipeeEvent {
   max_quota: number;
   primary_color: string;
   secondary_color: string;
+  visibility: EventVisibility;
   participant_kind: string;
   /** In detail responses. */
   participant_count?: number;
@@ -329,15 +336,14 @@ export interface EventPerson {
   name: string;
 }
 
+/** An organizer inviting one account by its username. */
 export interface EventInvite {
   id: UUID;
-  kind: "direct" | "link";
   status: "pending" | "accepted" | "declined" | "revoked";
   expired: boolean;
   created_at: ISODate;
   expires_at: ISODate;
   invitee?: EventPerson;
-  used_by?: EventPerson;
 }
 
 export interface EventResult {

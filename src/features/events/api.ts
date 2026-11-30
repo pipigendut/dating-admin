@@ -10,6 +10,7 @@ import type {
   EventInvite,
   EventParticipant,
   EventResult,
+  EventVisibility,
   PageQuery,
   Paginated,
   SwipeeEvent,
@@ -25,6 +26,7 @@ export interface EventInput {
   max_quota: number;
   primary_color: string;
   secondary_color: string;
+  visibility: EventVisibility;
   cover_media_id: string | null;
 }
 

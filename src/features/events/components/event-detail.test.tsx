@@ -23,6 +23,7 @@ const event = (extra: Partial<SwipeeEvent> = {}): SwipeeEvent => ({
   quota: 10,
   max_quota: 20,
   primary_color: "#7C3AED",
+  visibility: "private",
   secondary_color: "#F5F3FF",
   participant_kind: "user",
   participant_count: 3,

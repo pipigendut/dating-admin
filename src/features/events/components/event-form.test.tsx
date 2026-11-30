@@ -14,6 +14,15 @@ const fill = (label: string, value: string) => fireEvent.change(screen.getByLabe
 
 describe("EventForm", () => {
   beforeEach(() => {
+    // Radix's radio group measures itself; jsdom has no ResizeObserver.
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
     vi.mocked(api).mockReset();
     vi.mocked(api).mockImplementation(async (_path, init) => ({ id: "e1", ...(init?.body as object) }));
   });
@@ -27,6 +36,7 @@ describe("EventForm", () => {
     fill("Ends", "2026-12-05T23:00");
     fill("Primary color", "7c3aed");
     fill("Secondary color", "#f5f3ff");
+    fireEvent.click(screen.getByRole("radio", { name: /Public/ }));
     fireEvent.click(screen.getByRole("button", { name: "Create draft" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const [path, init] = vi.mocked(api).mock.calls[0];
@@ -39,6 +49,7 @@ describe("EventForm", () => {
       secondary_color: "#F5F3FF",
       quota: 50,
       max_quota: 100,
+      visibility: "public",
     });
     expect(body.starts_at).toBe(new Date("2026-12-05T19:00").toISOString());
   });

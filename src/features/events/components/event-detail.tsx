@@ -13,7 +13,6 @@ import { SafeImage } from "@/components/shared/safe-image";
 import { ErrorState, TableEmpty, TableSkeleton } from "@/components/shared/states";
 import { EventStatusBadge, ToneBadge } from "@/components/shared/status-badge";
 import { UserAvatar } from "@/components/shared/user-avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -131,6 +130,12 @@ function Overview({ event }: { event: SwipeeEvent }) {
           <dl className="grid grid-cols-3 gap-2">
             <dt className="text-muted-foreground">Location</dt>
             <dd className="col-span-2">{event.location || "—"}</dd>
+            <dt className="text-muted-foreground">Who can find it</dt>
+            <dd className="col-span-2">
+              {event.visibility === "public"
+                ? "Public: listed in the app; people request to join"
+                : "Private: invitations and the share link"}
+            </dd>
             <dt className="text-muted-foreground">Announced</dt>
             <dd className="col-span-2">
               {formatDateTime(event.starts_at)} – {formatDateTime(event.ends_at)}
@@ -271,7 +276,7 @@ function Invites({ event }: { event: SwipeeEvent }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Invite</TableHead>
+              <TableHead>Invitee</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Sent</TableHead>
               <TableHead className="text-right">Expires</TableHead>
@@ -285,18 +290,7 @@ function Invites({ event }: { event: SwipeeEvent }) {
             ) : (
               data.items.map((i) => (
                 <TableRow key={i.id}>
-                  <TableCell>
-                    {i.kind === "link" ? (
-                      <>
-                        <Badge variant="outline">Link</Badge>
-                        {i.used_by && <span className="ml-2">used by {i.used_by.name}</span>}
-                      </>
-                    ) : (
-                      <>
-                        <Badge variant="outline">Direct</Badge> <span className="ml-1">{i.invitee?.name}</span>
-                      </>
-                    )}
-                  </TableCell>
+                  <TableCell>{i.invitee?.name}</TableCell>
                   <TableCell>
                     <ToneBadge
                       tone={i.status === "accepted" ? "green" : i.status === "pending" && !i.expired ? "amber" : "gray"}

@@ -3,20 +3,44 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImageUp, TriangleAlert, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { SafeImage } from "@/components/shared/safe-image";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useSaveEvent } from "@/features/events/api";
 import { normalizeHex, textOn, themeWarnings } from "@/features/events/colors";
 import { errorMessage, uploadFile } from "@/lib/api/client";
 import type { Media, SwipeeEvent } from "@/lib/api/types";
 import { toLocalInput } from "@/lib/format";
+
+const VISIBILITY = [
+  {
+    value: "public",
+    title: "Public",
+    description: "Listed in the app for everyone. People request to join; organizers approve.",
+  },
+  {
+    value: "private",
+    title: "Private",
+    description: "Only through organizers' invitations and the event's share link (which also needs approval).",
+  },
+] as const;
 
 const color = z
   .string()
@@ -34,6 +58,7 @@ const schema = z
     max_quota: z.coerce.number<number>().int().min(1).max(100000),
     primary_color: color,
     secondary_color: color,
+    visibility: z.enum(["public", "private"]),
     cover_media_id: z.string().nullable(),
   })
   .refine((v) => new Date(v.ends_at) > new Date(v.starts_at), {
@@ -102,6 +127,7 @@ export function EventForm({ event, onDone }: { event?: SwipeeEvent; onDone: () =
       max_quota: event?.max_quota ?? 100,
       primary_color: event?.primary_color ?? "#E11D48",
       secondary_color: event?.secondary_color ?? "#FDF2F8",
+      visibility: event?.visibility ?? "private",
       cover_media_id: event?.cover?.id ?? null,
     },
   });
@@ -212,6 +238,29 @@ export function EventForm({ event, onDone }: { event?: SwipeeEvent; onDone: () =
             <FieldError errors={[errors.max_quota]} />
           </Field>
         </div>
+
+        <FieldSet>
+          <FieldLegend variant="label">Who can find it</FieldLegend>
+          <Controller
+            control={form.control}
+            name="visibility"
+            render={({ field }) => (
+              <RadioGroup value={field.value} onValueChange={field.onChange} className="sm:grid-cols-2">
+                {VISIBILITY.map((v) => (
+                  <FieldLabel key={v.value} htmlFor={`visibility-${v.value}`}>
+                    <Field orientation="horizontal">
+                      <RadioGroupItem value={v.value} id={`visibility-${v.value}`} />
+                      <FieldContent>
+                        <FieldTitle>{v.title}</FieldTitle>
+                        <FieldDescription>{v.description}</FieldDescription>
+                      </FieldContent>
+                    </Field>
+                  </FieldLabel>
+                ))}
+              </RadioGroup>
+            )}
+          />
+        </FieldSet>
 
         <Field>
           <FieldLabel>Cover</FieldLabel>
