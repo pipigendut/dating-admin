@@ -560,6 +560,14 @@ export interface Order {
   product_id: UUID;
   product: ProductSnapshot;
   amount: number;
+  /**
+   * An upgrade: the remaining worth of the pass it replaced (credit_order_id),
+   * taken off the price; amount is what was left to pay.
+   */
+  credit: number;
+  credit_order_id: UUID | null;
+  /** How many days of the plan it gives, when that differs from the product's (an upgrade). */
+  days: number | null;
   currency: string;
   /** Known once paid. */
   fee: number | null;

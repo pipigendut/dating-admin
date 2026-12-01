@@ -106,9 +106,25 @@ function Summary({ order, method, provider }: { order: Detail; method: string; p
             {order.product.name} <span className="text-muted-foreground font-mono text-xs">{order.product.code}</span>{" "}
             <span className="text-muted-foreground">· {givesLabel(order.product)}</span>
           </Row>
+          {order.credit > 0 && (
+            <Row label="Upgrade credit" className="tabular-nums">
+              {money(order.credit)} off{" "}
+              {order.credit_order_id && (
+                <Link href={`/orders/${order.credit_order_id}`} className="text-muted-foreground underline-offset-4 hover:underline">
+                  from the replaced pass
+                </Link>
+              )}
+            </Row>
+          )}
           <Row label="Amount" className="tabular-nums">
             {money(order.amount)}
+            {order.credit > 0 && order.amount === 0 && <span className="text-muted-foreground"> · converted, nothing paid</span>}
           </Row>
+          {order.days !== null && (
+            <Row label="Days given" className="tabular-nums">
+              {order.days} days, starting when paid
+            </Row>
+          )}
           {order.fee === null ? (
             <Row label="Fee / net" className="text-muted-foreground">
               — (not paid)

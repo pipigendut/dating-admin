@@ -23,6 +23,9 @@ const order: Detail = {
   product_id: "prod-1",
   product: { code: "premium_1m", name: "Premium, 1 month", kind: "subscription", plan_name: "Premium", days: 30 },
   amount: 20000,
+  credit: 0,
+  credit_order_id: null,
+  days: null,
   currency: "IDR",
   fee: 4000,
   net: 16000,
@@ -94,5 +97,17 @@ describe("OrderDetail", () => {
       expect.stringMatching(/· changed nothing$/),
     ]);
     expect(screen.getByText("Already paid: a repeat of an earlier notification.")).toBeInTheDocument();
+  });
+
+  it("shows an upgrade's credit and the days it gives", async () => {
+    vi.mocked(api).mockImplementation(async (path) => {
+      if (path === "/payments/methods") return [{ code: "va_bri", name: "BRI Virtual Account" }];
+      if (path === "/payments/providers") return [{ code: "midtrans", name: "Midtrans" }];
+      return { ...order, amount: 10000, credit: 10000, credit_order_id: "o0", days: 30 };
+    });
+    renderWithQuery(<OrderDetail id="o1" />);
+    expect(await screen.findByText("Upgrade credit")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "from the replaced pass" })).toHaveAttribute("href", "/orders/o0");
+    expect(screen.getByText("30 days, starting when paid")).toBeInTheDocument();
   });
 });
