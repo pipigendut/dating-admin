@@ -130,6 +130,8 @@ function Overview({ event }: { event: SwipeeEvent }) {
           <dl className="grid grid-cols-3 gap-2">
             <dt className="text-muted-foreground">Location</dt>
             <dd className="col-span-2">{event.location || "—"}</dd>
+            <dt className="text-muted-foreground">City</dt>
+            <dd className="col-span-2">{event.city || "—"}</dd>
             <dt className="text-muted-foreground">Who can find it</dt>
             <dd className="col-span-2">
               {event.visibility === "public"

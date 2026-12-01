@@ -52,6 +52,7 @@ const schema = z
     title: z.string().trim().min(1, "Give the event a title").max(120),
     description: z.string().trim().max(4000),
     location: z.string().trim().max(300),
+    city: z.string().trim().max(60),
     starts_at: z.string().min(1, "When does it start?"),
     ends_at: z.string().min(1, "When does it end?"),
     quota: z.coerce.number<number>().int().min(1, "At least 1").max(100000),
@@ -121,6 +122,7 @@ export function EventForm({ event, onDone }: { event?: SwipeeEvent; onDone: () =
       title: event?.title ?? "",
       description: event?.description ?? "",
       location: event?.location ?? "",
+      city: event?.city ?? "",
       starts_at: toLocalInput(event?.starts_at),
       ends_at: toLocalInput(event?.ends_at),
       quota: event?.quota ?? 50,
@@ -195,10 +197,17 @@ export function EventForm({ event, onDone }: { event?: SwipeeEvent; onDone: () =
           <FieldLabel htmlFor="description">Description</FieldLabel>
           <Textarea id="description" rows={3} {...form.register("description")} />
         </Field>
-        <Field>
-          <FieldLabel htmlFor="location">Location</FieldLabel>
-          <Input id="location" placeholder="Venue and address" {...form.register("location")} />
-        </Field>
+        <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+          <Field>
+            <FieldLabel htmlFor="location">Location</FieldLabel>
+            <Input id="location" placeholder="Venue and address" {...form.register("location")} />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="city">City</FieldLabel>
+            <Input id="city" placeholder="Jakarta" {...form.register("city")} />
+            <FieldDescription>People filter events by city in the app.</FieldDescription>
+          </Field>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!errors.starts_at}>
             <FieldLabel htmlFor="starts_at">Starts</FieldLabel>

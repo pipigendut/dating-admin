@@ -20,6 +20,8 @@ export interface EventInput {
   title: string;
   description: string;
   location: string;
+  /** Where it happens ("Jakarta"): people filter events by it in the app. */
+  city: string;
   starts_at: string;
   ends_at: string;
   quota: number;

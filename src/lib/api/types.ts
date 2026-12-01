@@ -295,6 +295,7 @@ export interface SwipeeEvent {
   title: string;
   description: string;
   location: string;
+  city: string;
   cover?: Media;
   starts_at: ISODate;
   ends_at: ISODate;

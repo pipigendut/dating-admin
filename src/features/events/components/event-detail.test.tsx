@@ -17,6 +17,7 @@ const event = (extra: Partial<SwipeeEvent> = {}): SwipeeEvent => ({
   title: "Gala Night",
   description: "Dress nice",
   location: "Kemang",
+  city: "Jakarta",
   starts_at: "2026-12-05T12:00:00Z",
   ends_at: "2026-12-05T16:00:00Z",
   status: "draft",
