@@ -22,7 +22,6 @@ const promotion = (extra: Partial<Promotion>): Promotion => ({
   id: crypto.randomUUID(),
   name: "Promo",
   description: "",
-  trigger: "code",
   starts_at: null,
   ends_at: null,
   is_active: true,
@@ -36,7 +35,7 @@ const promotion = (extra: Partial<Promotion>): Promotion => ({
 });
 
 const items = [
-  promotion({ name: "Welcome", trigger: "registration", redemption_count: 2318 }),
+  promotion({ name: "Welcome", redemption_count: 2318 }),
   promotion({
     name: "Swipee Holiday Gift",
     redemption_count: 124,
@@ -57,18 +56,16 @@ describe("PromotionsView", () => {
     vi.mocked(api).mockResolvedValue({ items, page: 1, page_size: 20, total: items.length });
   });
 
-  it("lists promotions with their trigger, status and counts", async () => {
+  it("lists promotions with their status and counts", async () => {
     renderWithQuery(<PromotionsView />);
     const welcome = (await screen.findByRole("link", { name: "Welcome" })).closest("tr")!;
     expect(api).toHaveBeenCalledWith("/promotions", expect.objectContaining({ query: { page: 1, page_size: 20 } }));
 
-    expect(within(welcome).getByText("Registration")).toBeInTheDocument();
     expect(within(welcome).getByText("Running")).toBeInTheDocument();
     expect(within(welcome).getByText("2.318")).toBeInTheDocument();
     expect(within(welcome).getByText("No end")).toBeInTheDocument();
 
     const holiday = screen.getByRole("link", { name: "Swipee Holiday Gift" }).closest("tr")!;
-    expect(within(holiday).getByText("Code")).toBeInTheDocument();
     expect(within(holiday).getByText("124 / 500")).toBeInTheDocument();
     expect(within(holiday).getByText("205")).toBeInTheDocument();
     expect(within(holiday).getByText(/^20 Nov 2026 – 31 Dec 2026$/)).toBeInTheDocument();

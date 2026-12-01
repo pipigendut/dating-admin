@@ -39,7 +39,6 @@ const promotion: Detail = {
   id: "promo-1",
   name: "Swipee Holiday Gift",
   description: "A month of everything, on us.",
-  trigger: "code",
   starts_at: "2026-11-20T10:00:00Z",
   ends_at: null,
   is_active: true,
@@ -142,11 +141,10 @@ describe("PromotionDetail", () => {
     for (const s of screen.getAllByRole("switch")) expect(s).toBeDisabled();
   });
 
-  it("has no codes card for a registration promotion, and offers Resume when paused", async () => {
-    serve({ ...promotion, trigger: "registration", codes: [], is_active: false, status: "paused" });
+  it("offers Resume when paused", async () => {
+    serve({ ...promotion, is_active: false, status: "paused" });
     renderWithQuery(<PromotionDetail id="promo-1" />);
     await screen.findByText("A month of everything, on us.");
-    expect(screen.queryByText("Codes")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
   });
 
@@ -162,8 +160,7 @@ describe("PromotionDetail", () => {
         body: {
           name: promotion.name,
           description: promotion.description,
-          trigger: "code",
-          starts_at: promotion.starts_at,
+                  starts_at: promotion.starts_at,
           ends_at: null,
           is_active: false,
           max_total: 500,

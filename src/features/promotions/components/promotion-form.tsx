@@ -18,10 +18,8 @@ import {
   FieldLegend,
   FieldSeparator,
   FieldSet,
-  FieldTitle,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,7 +27,7 @@ import { usePlans } from "@/features/catalog/api";
 import { type PromotionInput, type RewardInput, useSavePromotion } from "@/features/promotions/api";
 import { ITEMS } from "@/features/promotions/format";
 import { limit, toLimitInput } from "@/features/promotions/limit";
-import type { ConsumableItem, PromotionDetail, PromotionTrigger } from "@/lib/api/types";
+import type { ConsumableItem, PromotionDetail } from "@/lib/api/types";
 import { toLocalInput } from "@/lib/format";
 
 const MAX_REWARDS = 10;
@@ -55,7 +53,6 @@ const schema = z
   .object({
     name: z.string().trim().min(1, "Give the promotion a name").max(120),
     description: z.string().trim().max(2000),
-    trigger: z.enum(["code", "registration"]),
     starts_at: z.string(),
     ends_at: z.string(),
     is_active: z.boolean(),
@@ -96,7 +93,6 @@ export function toBody(v: Values): PromotionInput {
   return {
     name: v.name,
     description: v.description,
-    trigger: v.trigger,
     starts_at: v.starts_at ? new Date(v.starts_at).toISOString() : null,
     ends_at: v.ends_at ? new Date(v.ends_at).toISOString() : null,
     is_active: v.is_active,
@@ -105,11 +101,6 @@ export function toBody(v: Values): PromotionInput {
     rewards: v.rewards.map(toReward),
   };
 }
-
-const TRIGGERS: { value: PromotionTrigger; title: string; description: string }[] = [
-  { value: "code", title: "Code", description: "Users type one of its codes." },
-  { value: "registration", title: "Registration", description: "Given on sign-up. No codes." },
-];
 
 export function PromotionForm({ promotion, onDone }: { promotion?: PromotionDetail; onDone: () => void }) {
   const save = useSavePromotion();
@@ -120,7 +111,6 @@ export function PromotionForm({ promotion, onDone }: { promotion?: PromotionDeta
     defaultValues: {
       name: promotion?.name ?? "",
       description: promotion?.description ?? "",
-      trigger: promotion?.trigger ?? "code",
       starts_at: toLocalInput(promotion?.starts_at),
       ends_at: toLocalInput(promotion?.ends_at),
       is_active: promotion?.is_active ?? true,
@@ -188,35 +178,6 @@ export function PromotionForm({ promotion, onDone }: { promotion?: PromotionDeta
             {...form.register("description")}
           />
         </Field>
-
-        <FieldSet>
-          <FieldLegend variant="label">Trigger</FieldLegend>
-          <Controller
-            control={form.control}
-            name="trigger"
-            render={({ field }) => (
-              <RadioGroup
-                value={field.value}
-                onValueChange={field.onChange}
-                disabled={!!promotion}
-                className="grid-cols-2"
-              >
-                {TRIGGERS.map((t) => (
-                  <FieldLabel key={t.value} htmlFor={`trigger-${t.value}`}>
-                    <Field orientation="horizontal" data-disabled={!!promotion}>
-                      <RadioGroupItem value={t.value} id={`trigger-${t.value}`} />
-                      <FieldContent>
-                        <FieldTitle>{t.title}</FieldTitle>
-                        <FieldDescription>{t.description}</FieldDescription>
-                      </FieldContent>
-                    </Field>
-                  </FieldLabel>
-                ))}
-              </RadioGroup>
-            )}
-          />
-          {promotion && <FieldDescription>The trigger cannot change after creating.</FieldDescription>}
-        </FieldSet>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field>

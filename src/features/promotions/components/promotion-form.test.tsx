@@ -26,7 +26,6 @@ const promotion: PromotionDetail = {
   id: "promo-1",
   name: "Swipee Holiday Gift",
   description: "A month of everything",
-  trigger: "code",
   starts_at: "2026-11-20T00:00:00Z",
   ends_at: null,
   is_active: true,
@@ -105,7 +104,6 @@ describe("PromotionForm", () => {
     expect(body).toEqual({
       name: "Coffee Date Week",
       description: "",
-      trigger: "code",
       starts_at: new Date("2026-12-01T00:00").toISOString(),
       ends_at: null,
       is_active: true,
@@ -119,10 +117,9 @@ describe("PromotionForm", () => {
     expect(push).toHaveBeenCalledWith("/promotions/promo-new");
   });
 
-  it("turns a row into an item reward and gives a registration promotion without limits", async () => {
+  it("turns a row into an item reward, without limits", async () => {
     renderWithQuery(<PromotionForm onDone={vi.fn()} />);
     fill("Name", "Welcome");
-    fireEvent.click(screen.getByRole("radio", { name: /Registration/ }));
     fill("Max per user", "");
     await choose("Kind, reward 1", "Item");
     await choose("Item, reward 1", "Boosts");
@@ -131,7 +128,6 @@ describe("PromotionForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create promotion" }));
     await waitFor(() => expect(lastBody().path).toBe("/promotions"));
     expect(lastBody().body).toMatchObject({
-      trigger: "registration",
       max_total: null,
       max_per_user: null,
       rewards: [{ kind: "consumable", item_type: "boost", amount: 3 }],
@@ -152,13 +148,10 @@ describe("PromotionForm", () => {
     expect(api).not.toHaveBeenCalledWith("/promotions", expect.anything());
   });
 
-  it("edits with the trigger locked and sends the rewards as a whole", async () => {
+  it("edits and sends the rewards as a whole", async () => {
     const onDone = vi.fn();
     renderWithQuery(<PromotionForm promotion={promotion} onDone={onDone} />);
 
-    expect(screen.getByRole("radio", { name: /Code/ })).toBeDisabled();
-    expect(screen.getByRole("radio", { name: /Registration/ })).toBeDisabled();
-    expect(screen.getByText("The trigger cannot change after creating.")).toBeInTheDocument();
     expect(screen.getByLabelText("Max redemptions")).toHaveValue(500);
     expect(screen.getByLabelText("Max per user")).toHaveValue(null);
 
@@ -170,7 +163,6 @@ describe("PromotionForm", () => {
     expect(path).toBe("/promotions/promo-1");
     expect(method).toBe("PUT");
     expect(body).toMatchObject({
-      trigger: "code",
       starts_at: "2026-11-20T00:00:00.000Z",
       max_total: 500,
       max_per_user: null,

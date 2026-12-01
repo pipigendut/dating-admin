@@ -11,7 +11,7 @@ import { FormDialog } from "@/components/shared/form-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { ErrorState, TableEmpty, TableSkeleton } from "@/components/shared/states";
-import { PromotionStatusBadge, PromotionTriggerBadge, ToneBadge } from "@/components/shared/status-badge";
+import { PromotionStatusBadge, ToneBadge } from "@/components/shared/status-badge";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,9 +61,7 @@ function Actions({ promotion }: { promotion: Detail }) {
         title={`${pausing ? "Pause" : "Resume"} ${promotion.name}?`}
         description={
           pausing
-            ? promotion.trigger === "code"
-              ? "Its codes stop working until it is resumed. Past redemptions keep what they gave."
-              : "New users get nothing from it until it is resumed."
+            ? "Its codes stop working until it is resumed. Past redemptions keep what they gave."
             : "It works again within its period and limits."
         }
         confirmLabel={pausing ? "Pause" : "Resume"}
@@ -98,15 +96,11 @@ function Terms({ promotion }: { promotion: Detail }) {
           </dd>
           <dt className="text-muted-foreground">Per user</dt>
           <dd>{perUserLabel(promotion.max_per_user)}</dd>
-          {promotion.trigger === "code" && (
-            <>
-              <dt className="text-muted-foreground">Codes</dt>
-              <dd>
-                {formatNumber(promotion.codes.length)} {promotion.codes.length === 1 ? "code" : "codes"} ·{" "}
-                {formatNumber(active)} active
-              </dd>
-            </>
-          )}
+          <dt className="text-muted-foreground">Codes</dt>
+          <dd>
+            {formatNumber(promotion.codes.length)} {promotion.codes.length === 1 ? "code" : "codes"} ·{" "}
+            {formatNumber(active)} active
+          </dd>
           <dt className="text-muted-foreground">Created</dt>
           <dd>{formatDateTime(promotion.created_at)}</dd>
         </dl>
@@ -286,14 +280,13 @@ function Codes({ promotion }: { promotion: Detail }) {
 function Redemptions({ promotion }: { promotion: Detail }) {
   const [page, setPage] = useState(1);
   const { data, error, isPending } = usePromotionRedemptions(promotion.id, { page, page_size: REDEMPTIONS_PAGE });
-  const withCode = promotion.trigger === "code";
-  const columns = withCode ? 4 : 3;
+  const columns = 4;
   return (
     <Card>
       <CardHeader>
         <CardTitle>Redemptions</CardTitle>
         <CardDescription>
-          {withCode ? "Who redeemed, with which code, and what they got." : "Who got it on sign-up, and what they got."}
+          Who redeemed, with which code, and what they got.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -303,7 +296,7 @@ function Redemptions({ promotion }: { promotion: Detail }) {
             <TableHeader>
               <TableRow>
                 <TableHead>User</TableHead>
-                {withCode && <TableHead>Code</TableHead>}
+                <TableHead>Code</TableHead>
                 <TableHead>Given</TableHead>
                 <TableHead>When</TableHead>
               </TableRow>
@@ -322,7 +315,7 @@ function Redemptions({ promotion }: { promotion: Detail }) {
                         <span className="font-medium">{r.user_name}</span>
                       </Link>
                     </TableCell>
-                    {withCode && <TableCell className="font-mono">{r.code ?? "—"}</TableCell>}
+                    <TableCell className="font-mono">{r.code ?? "—"}</TableCell>
                     <TableCell>{r.rewards.map(grantedLabel).join(" · ")}</TableCell>
                     <TableCell className="text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
                   </TableRow>
@@ -356,7 +349,6 @@ export function PromotionDetail({ id }: { id: string }) {
         title={
           <span className="flex flex-wrap items-center gap-3">
             {promotion.name} <PromotionStatusBadge status={promotion.status} />
-            <PromotionTriggerBadge trigger={promotion.trigger} />
           </span>
         }
         description={promotion.description || undefined}
@@ -368,7 +360,7 @@ export function PromotionDetail({ id }: { id: string }) {
         <Rewards promotion={promotion} />
       </div>
 
-      {promotion.trigger === "code" && <Codes promotion={promotion} />}
+      <Codes promotion={promotion} />
       <Redemptions promotion={promotion} />
     </>
   );

@@ -12,7 +12,6 @@ import type {
   Promotion,
   PromotionDetail,
   PromotionRedemption,
-  PromotionTrigger,
 } from "@/lib/api/types";
 
 export type RewardInput =
@@ -22,7 +21,6 @@ export type RewardInput =
 export interface PromotionInput {
   name: string;
   description: string;
-  trigger: PromotionTrigger;
   starts_at: string | null;
   ends_at: string | null;
   is_active: boolean;
@@ -73,7 +71,6 @@ export function toInput(p: PromotionDetail): PromotionInput {
   return {
     name: p.name,
     description: p.description,
-    trigger: p.trigger,
     starts_at: p.starts_at,
     ends_at: p.ends_at,
     is_active: p.is_active,

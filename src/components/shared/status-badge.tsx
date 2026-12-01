@@ -4,7 +4,6 @@ import type {
   EventStatus,
   OrderStatus,
   PromotionStatus,
-  PromotionTrigger,
   ReportStatus,
   UserStatus,
   VerificationStatus,
@@ -67,10 +66,6 @@ export function PromotionStatusBadge({ status }: { status: PromotionStatus }) {
 
 export function AnnouncementStatusBadge({ status }: { status: AnnouncementStatus }) {
   return <ToneBadge tone={SCHEDULE_TONES[status]}>{humanize(status)}</ToneBadge>;
-}
-
-export function PromotionTriggerBadge({ trigger }: { trigger: PromotionTrigger }) {
-  return trigger === "code" ? <ToneBadge tone="blue">Code</ToneBadge> : <Badge variant="outline">Registration</Badge>;
 }
 
 const ORDER_TONES: Record<OrderStatus, keyof typeof tones> = {

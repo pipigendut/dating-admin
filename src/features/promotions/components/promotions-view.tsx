@@ -8,7 +8,7 @@ import { FormDialog } from "@/components/shared/form-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { ErrorState, TableEmpty, TableSkeleton } from "@/components/shared/states";
-import { PromotionStatusBadge, PromotionTriggerBadge } from "@/components/shared/status-badge";
+import { PromotionStatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { usePromotions } from "@/features/promotions/api";
@@ -18,7 +18,7 @@ import { formatDate, formatNumber, periodLabel } from "@/lib/format";
 
 import { PromotionForm } from "./promotion-form";
 
-const COLUMNS = 7;
+const COLUMNS = 6;
 
 export function PromotionsView() {
   const url = useUrlState();
@@ -55,7 +55,6 @@ export function PromotionsView() {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Trigger</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Redemptions</TableHead>
               <TableHead>Codes</TableHead>
@@ -77,14 +76,11 @@ export function PromotionsView() {
                     </Link>
                   </TableCell>
                   <TableCell>
-                    <PromotionTriggerBadge trigger={p.trigger} />
-                  </TableCell>
-                  <TableCell>
                     <PromotionStatusBadge status={p.status} />
                   </TableCell>
                   <TableCell className="tabular-nums">{usesLabel(p.redemption_count, p.max_total)}</TableCell>
                   <TableCell className="text-muted-foreground tabular-nums">
-                    {p.trigger === "code" ? formatNumber(p.code_count) : "—"}
+                    {formatNumber(p.code_count)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">{periodLabel(p)}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDate(p.created_at)}</TableCell>

@@ -653,14 +653,12 @@ export interface ReportQuery {
 
 /** Derived by the backend: paused (not active), scheduled, running or ended. */
 export type PromotionStatus = "running" | "scheduled" | "ended" | "paused";
-export type PromotionTrigger = "code" | "registration";
 export type ConsumableItem = "boost" | "crush";
 
 export interface Promotion {
   id: UUID;
   name: string;
   description: string;
-  trigger: PromotionTrigger;
   starts_at: ISODate | null;
   ends_at: ISODate | null;
   is_active: boolean;
@@ -701,7 +699,6 @@ export interface PromotionRedemption {
   id: UUID;
   user_id: UUID;
   user_name: string;
-  /** null for a registration promotion. */
   code: string | null;
   rewards: GrantedReward[];
   created_at: ISODate;
