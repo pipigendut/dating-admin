@@ -1,6 +1,6 @@
 "use client";
 
-import { FileVideo, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
 
 import { SafeImage } from "@/components/shared/safe-image";
@@ -27,20 +27,14 @@ const PURPOSES: MediaPurpose[] = [
   "announcement_image",
   "event_cover",
 ];
-const KINDS: MediaKind[] = ["image", "gif", "video"];
+const KINDS: MediaKind[] = ["image", "gif"];
 
 function MediaCard({ media }: { media: Media }) {
   const remove = useDeleteMedia();
   return (
     <Card className="gap-0 overflow-hidden p-0">
       <a href={media.url} target="_blank" rel="noreferrer" className="bg-muted block">
-        {media.kind === "video" ? (
-          <div className="text-muted-foreground flex aspect-square items-center justify-center">
-            <FileVideo className="size-10" />
-          </div>
-        ) : (
-          <SafeImage src={media.url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
-        )}
+        <SafeImage src={media.url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
       </a>
       <div className="space-y-2 p-3 text-xs">
         <div className="flex items-center justify-between gap-2">
@@ -86,7 +80,7 @@ export function MediaGallery() {
 
   return (
     <>
-      <PageHeader title="Media" description="Uploaded photos, videos and GIFs, newest first." />
+      <PageHeader title="Media" description="Uploaded photos and GIFs, newest first." />
 
       <div className="flex flex-wrap items-center gap-2">
         <Select value={purpose ?? ANY} onValueChange={(v) => url.set({ purpose: v === ANY ? undefined : v })}>

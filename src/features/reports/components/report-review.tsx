@@ -141,7 +141,7 @@ export function BanForm({ report, onDone }: { report: ReportDetail; onDone: () =
 // ---- evidence ------------------------------------------------------------------
 
 function Bubble({ m }: { m: ReportMessage }) {
-  const media = m.type === "image" || m.type === "video";
+  const media = m.type === "image";
   return (
     <li className={cn("flex flex-col gap-1", m.from_reporter ? "items-end" : "items-start")}>
       <span className="text-muted-foreground text-xs">
@@ -155,7 +155,7 @@ function Bubble({ m }: { m: ReportMessage }) {
       >
         {media ? (
           <span className="italic opacity-80">
-            [{m.type === "image" ? "Photo" : "Video"}, not kept with the report]
+            [Photo, not kept with the report]
           </span>
         ) : m.type === "gif" ? (
           <span className="italic opacity-80">[GIF]</span>
@@ -344,7 +344,7 @@ export function ReportReview({ id }: { id: string }) {
           <CardHeader>
             <CardTitle>Chat evidence</CardTitle>
             <CardDescription>
-              The last {r.evidence.length} messages, copied when the report was filed. Photos and videos are not copied.
+              The last {r.evidence.length} messages, copied when the report was filed. Photos are not copied.
             </CardDescription>
           </CardHeader>
           <CardContent>

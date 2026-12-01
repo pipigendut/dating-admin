@@ -16,12 +16,49 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { Skeleton } from "@/components/ui/skeleton";
 import { ordersHref } from "@/features/payments/order-filters";
 import { useUnbanUser, useUser } from "@/features/users/api";
+import type { UserDetail } from "@/lib/api/types";
 import { formatDate, formatDateTime, formatRelative, humanize } from "@/lib/format";
 
 import { BanUserDialog, GrantConsumableDialog, GrantSubscriptionDialog } from "./user-actions";
 import { UserBlocksCard } from "./user-blocks-card";
 import { UserDevicesCard } from "./user-devices-card";
 import { UserReportsCard } from "./user-reports-card";
+
+const STORES = { ios: "App Store", android: "Google Play" } as const;
+const SOURCES = { paid: "Paid", promo: "Promo code", admin: "Given by an admin" } as const;
+
+/** The user's subscription: where it comes from, its renewal, and the days carried past a store period. */
+export function SubscriptionDetails({ sub }: { sub: NonNullable<UserDetail["subscription"]> }) {
+  const from = sub.store ? STORES[sub.store] : sub.source === "paid" ? "Web pass" : SOURCES[sub.source];
+  return (
+    <dl>
+      <Detail label="Plan">{sub.plan_name}</Detail>
+      <Detail label="From">
+        {from}
+        {sub.order_id && (
+          <>
+            {" · "}
+            <Link href={`/orders/${sub.order_id}`} className="underline-offset-4 hover:underline">
+              order
+            </Link>
+          </>
+        )}
+      </Detail>
+      <Detail label="Since">{formatDate(sub.started_at)}</Detail>
+      {sub.store && sub.period_ends_at && (
+        <Detail label={sub.renews ? "Renews" : "Period ends"}>{formatDate(sub.period_ends_at)}</Detail>
+      )}
+      {sub.carried_days > 0 && (
+        <Detail label="Carried days">
+          +{sub.carried_days} after the store period
+        </Detail>
+      )}
+      <Detail label="Until">{formatDateTime(sub.expired_at)}</Detail>
+      <Detail label="Renewal">{sub.store ? (sub.renews ? "On" : "Off") : "None"}</Detail>
+      {sub.reminded_for && <Detail label="Reminded">of the end on {formatDate(sub.reminded_for)}</Detail>}
+    </dl>
+  );
+}
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -178,11 +215,7 @@ export function UserDetailView({ id }: { id: string }) {
             </CardHeader>
             <CardContent className="text-sm">
               {user.subscription ? (
-                <dl>
-                  <Detail label="Plan">{user.subscription.plan_name}</Detail>
-                  <Detail label="Since">{formatDate(user.subscription.started_at)}</Detail>
-                  <Detail label="Until">{formatDate(user.subscription.expired_at)}</Detail>
-                </dl>
+                <SubscriptionDetails sub={user.subscription} />
               ) : (
                 <p className="text-muted-foreground">Free plan</p>
               )}

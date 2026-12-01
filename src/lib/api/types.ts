@@ -111,7 +111,7 @@ export type MediaPurpose =
   | "announcement_image"
   | "event_cover"
   | "payment_method_icon";
-export type MediaKind = "image" | "gif" | "video" | "audio" | "file";
+export type MediaKind = "image" | "gif" | "audio" | "file";
 
 export interface Media {
   id: UUID;
@@ -123,7 +123,6 @@ export interface Media {
   size_bytes: number;
   width?: number;
   height?: number;
-  duration_ms?: number;
   url: string;
   created_at: ISODate;
 }
@@ -167,6 +166,17 @@ export interface UserDetail extends UserListItem {
     started_at: ISODate;
     expired_at: ISODate;
     is_active: boolean;
+    source: "paid" | "promo" | "admin";
+    /** The order it comes from, when paid. */
+    order_id?: UUID;
+    /** The store billing it; absent for a web pass, a promo or an admin grant. */
+    store?: "ios" | "android";
+    renews: boolean;
+    /** Days after the store's billing period (period_ends_at); expired_at includes them. */
+    carried_days: number;
+    period_ends_at?: ISODate;
+    /** The end the user was last reminded of. */
+    reminded_for?: ISODate;
   };
   consumables: Record<string, number>;
   interests: string[];
@@ -256,7 +266,7 @@ export interface ReportMessage {
   sender_id: UUID;
   sender_name: string;
   from_reporter: boolean;
-  type: "text" | "image" | "gif" | "video" | string;
+  type: "text" | "image" | "gif" | string;
   content?: string;
   sent_at: ISODate;
 }
