@@ -19,6 +19,9 @@ const MAX_BYTES = 10 * 1024 * 1024;
  * missing access token here means the admin is signed out.
  */
 export async function POST(request: Request) {
+  // The upload's uuid in the backend's logs, on both its calls and the answer.
+  const requestId = request.headers.get("x-request-id")?.slice(0, 64);
+  const idHeader: Record<string, string> = requestId ? { "X-Request-ID": requestId } : {};
   const { accessToken } = await readSessionCookies();
   if (!accessToken) {
     return Response.json({ status: 401, message: "Your session has ended. Sign in again." }, { status: 401 });
@@ -37,14 +40,14 @@ export async function POST(request: Request) {
   const created = await backendFetch("media/uploads", {
     method: "POST",
     accessToken,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...idHeader },
     body: JSON.stringify({ purpose, mime_type: file.type, size_bytes: file.size }),
   });
   const ticket = await readEnvelope<UploadTicket>(created);
   if (!created.ok || !ticket.data) {
     return Response.json(
       { status: created.status, message: ticket.message ?? "Upload refused" },
-      { status: created.status },
+      { status: created.status, headers: idHeader },
     );
   }
 
@@ -55,17 +58,17 @@ export async function POST(request: Request) {
     redirect: "error",
   });
   if (!stored.ok) {
-    return Response.json({ status: 502, message: `Storage refused the file (${stored.status})` }, { status: 502 });
+    return Response.json({ status: 502, message: `Storage refused the file (${stored.status})` }, { status: 502, headers: idHeader });
   }
 
   const completed = await backendFetch(`media/uploads/${ticket.data.media_id}/complete`, {
     method: "POST",
     accessToken,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...idHeader },
     body: "{}",
   });
   return new Response(completed.body, {
     status: completed.status,
-    headers: { "Content-Type": completed.headers.get("content-type") ?? "application/json" },
+    headers: { "Content-Type": completed.headers.get("content-type") ?? "application/json", ...idHeader },
   });
 }

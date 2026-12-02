@@ -3,11 +3,22 @@
  * handlers (/api/admin/*), which add the session token from an httpOnly cookie.
  */
 
+/**
+ * Every request carries a UUID in X-Request-ID: the backend writes it on each
+ * of its log lines for that request and sends it back. A failure on the
+ * server's side shows its start as an error code, to find it in the logs.
+ */
+export const REQUEST_ID_HEADER = "X-Request-ID";
+
+const newRequestId = () => crypto.randomUUID();
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
     readonly details?: unknown,
+    /** The request's uuid in the backend's logs. */
+    readonly requestId?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -55,24 +66,38 @@ async function endSession() {
   window.location.assign(`/login?next=${encodeURIComponent(next)}`);
 }
 
-async function parse<T>(res: Response): Promise<T> {
+async function parse<T>(res: Response, requestId?: string): Promise<T> {
   const envelope = (await res.json().catch(() => null)) as Envelope<T> | null;
   if (!res.ok) {
     if (res.status === 401) void endSession();
-    throw new ApiError(res.status, envelope?.message ?? res.statusText ?? "Request failed", envelope?.errors);
+    const id = res.headers.get(REQUEST_ID_HEADER) ?? requestId;
+    throw new ApiError(res.status, envelope?.message ?? res.statusText ?? "Request failed", envelope?.errors, id);
   }
   return (envelope?.data ?? null) as T;
 }
 
+/** fetch with a new request id; no answer at all is an ApiError with status 0. */
+async function send(url: string, init: RequestInit = {}): Promise<{ res: Response; requestId: string }> {
+  const requestId = newRequestId();
+  const headers = new Headers(init.headers);
+  headers.set(REQUEST_ID_HEADER, requestId);
+  try {
+    return { res: await fetch(url, { ...init, headers }), requestId };
+  } catch (error) {
+    if ((error as Error)?.name === "AbortError") throw error;
+    throw new ApiError(0, "The server could not be reached", undefined, requestId);
+  }
+}
+
 /** Calls the admin API; `path` is relative to /api/admin, e.g. "/users". */
 export async function api<T>(path: string, { method = "GET", body, query, signal }: RequestOptions = {}): Promise<T> {
-  const res = await fetch(`/api/admin${path}${toSearch(query)}`, {
+  const { res, requestId } = await send(`/api/admin${path}${toSearch(query)}`, {
     method,
     signal,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  return parse<T>(res);
+  return parse<T>(res, requestId);
 }
 
 /**
@@ -80,8 +105,8 @@ export async function api<T>(path: string, { method = "GET", body, query, signal
  * the name the API gives it.
  */
 export async function downloadFile(path: string, query?: Query): Promise<void> {
-  const res = await fetch(`/api/admin${path}${toSearch(query)}`);
-  if (!res.ok) await parse<never>(res);
+  const { res, requestId } = await send(`/api/admin${path}${toSearch(query)}`);
+  if (!res.ok) await parse<never>(res, requestId);
   const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1];
   const url = URL.createObjectURL(await res.blob());
   const link = document.createElement("a");
@@ -98,12 +123,26 @@ export async function uploadFile<T>(file: File, purpose: string): Promise<T> {
   const form = new FormData();
   form.set("file", file);
   form.set("purpose", purpose);
-  return parse<T>(await fetch("/api/uploads", { method: "POST", body: form }));
+  const { res, requestId } = await send("/api/uploads", { method: "POST", body: form });
+  return parse<T>(res, requestId);
 }
 
-/** A readable message for any error thrown by a request. */
+/**
+ * A readable message for any error thrown by a request. A failure on the
+ * server's side (5xx) or with no answer ends with its error code, the start
+ * of its uuid in the backend's logs.
+ */
 export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
+  if (error instanceof ApiError) {
+    const code = errorCode(error);
+    return code ? `${error.message} (error code ${code})` : error.message;
+  }
   if (error instanceof Error) return error.message;
   return "Something went wrong";
+}
+
+/** The error code of a failure on the server's side or with no answer; none for a 4xx. */
+export function errorCode(error: ApiError): string | undefined {
+  if (error.status > 0 && error.status < 500) return undefined;
+  return error.requestId?.slice(0, 8);
 }
