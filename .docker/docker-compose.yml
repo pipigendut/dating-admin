@@ -23,6 +23,7 @@ services:
       - "127.0.0.1:3000:3000"
     networks:
       - backend
+      - shared-net
     restart: always
     deploy:
       resources:
@@ -32,4 +33,7 @@ services:
 networks:
   backend:
     name: app_default
+    external: true
+  shared-net:
+    name: shared-net
     external: true
